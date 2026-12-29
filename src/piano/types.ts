@@ -73,6 +73,7 @@ export interface SongLesson {
   chordsUsed: string[];
   summary: string;
   youtubeUrl?: string;
+  sheetImages?: string[];
   sections: SongSection[];
   steps: SongStep[];
 }

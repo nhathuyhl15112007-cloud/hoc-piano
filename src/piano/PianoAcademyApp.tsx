@@ -13,6 +13,7 @@ import { HandPostureGuide } from './components/HandPostureGuide';
 import { PianoKeyboard } from './components/PianoKeyboard';
 import { generateRandomSightItems, SightReadingProTab, type SightProMode } from './components/SightReadingProTab';
 import { FIVE_FINGER_SEQ, PracticeCoachTab } from './components/PracticeCoachTab';
+import { SheetImageViewer } from './components/SheetImageViewer';
 import type { ClefMode, HandMode, KeyboardRange, LabelMode, SongCategory, UserProgress } from './types';
 
 const STORAGE_KEY = 'piano_academy_90d_v1';
@@ -86,6 +87,7 @@ export const PianoAcademyApp: React.FC = () => {
   const [songSpeed, setSongSpeed] = useState(0.85);
   const [songRunning, setSongRunning] = useState(false);
   const [songStepIdx, setSongStepIdx] = useState(0);
+  const [songViewMode, setSongViewMode] = useState<'staff' | 'sheet'>('staff');
   const [songPressedSet, setSongPressedSet] = useState<Set<string>>(new Set());
   const [songCorrect, setSongCorrect] = useState(0);
   const [songWrong, setSongWrong] = useState(0);
@@ -918,16 +920,33 @@ export const PianoAcademyApp: React.FC = () => {
                   <h2 className="text-base sm:text-lg font-extrabold text-[#2C221E]">{currentSong.title}</h2>
                   <p className="text-xs text-[#7C2D12]">{currentSong.artist} • {currentSong.summary}</p>
                 </div>
-                {currentSong.youtubeUrl && (
-                  <a
-                    href={currentSong.youtubeUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0"
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setSongViewMode((m) => (m === 'staff' ? 'sheet' : 'staff'))}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                      songViewMode === 'sheet'
+                        ? 'bg-[#2C221E] text-[#FBD77C] border-[#2C221E]'
+                        : 'bg-white border-[#FED7AA] text-[#9A3412] hover:bg-amber-50'
+                    }`}
                   >
-                    <Youtube className="w-4 h-4" /> Video hướng dẫn mẫu
-                  </a>
-                )}
+                    {songViewMode === 'sheet'
+                      ? '🎼 Xem Bản nhạc tương tác'
+                      : currentSong.sheetImages?.length
+                        ? `📄 Xem Ảnh Bản Nhạc Gốc (${currentSong.sheetImages.length} trang)`
+                        : '📄 Tải Ảnh Bản Nhạc Riêng'}
+                  </button>
+                  {currentSong.youtubeUrl && (
+                    <a
+                      href={currentSong.youtubeUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0"
+                    >
+                      <Youtube className="w-4 h-4" /> Video mẫu
+                    </a>
+                  )}
+                </div>
               </div>
 
               {/* Section + Mode + Speed Controls */}
@@ -999,14 +1018,18 @@ export const PianoAcademyApp: React.FC = () => {
                 </div>
               </div>
 
-              <GrandStaffSvg
-                clefMode="grand"
-                meter={currentSong.meter}
-                items={songStaffItems}
-                activeIndex={songStepIdx - currentSection.startIdx}
-                showLabels
-                showFingers
-              />
+              {songViewMode === 'sheet' ? (
+                <SheetImageViewer title={currentSong.title} defaultImages={currentSong.sheetImages} />
+              ) : (
+                <GrandStaffSvg
+                  clefMode="grand"
+                  meter={currentSong.meter}
+                  items={songStaffItems}
+                  activeIndex={songStepIdx - currentSection.startIdx}
+                  showLabels
+                  showFingers
+                />
+              )}
 
               <HandPostureGuide
                 activeLhFinger={activeLhF}

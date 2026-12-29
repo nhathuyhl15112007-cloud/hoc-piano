@@ -340,25 +340,56 @@ export const SONGS_LIBRARY: SongLesson[] = [
   },
   {
     id: 'vpop-giac-mo-trua',
-    title: 'Giấc Mơ Trưa (Solo + Đệm 2 Tay)',
-    artist: 'Ballad Trữ Tình • C–G–Am–F–Dm–G',
+    title: 'Giấc Mơ Trưa — Giáng Son & Thùy Chi (Bản Gốc 3 Trang)',
+    artist: 'Giáng Son • Thơ: Nguyễn Vĩnh Tiến • Soạn Piano: Việt Hùng',
     category: 'ballad',
     stage: 3,
-    levelLabel: 'Cấp 3 • Tốt nghiệp 90 Ngày',
+    levelLabel: 'Cấp 3 • Bản Nhạc Đầy Đủ 25 Ô Nhịp',
     meter: '4/4',
-    bpm: 72,
-    chordsUsed: ['C', 'G', 'Am', 'F', 'Dm'],
-    summary: 'Bài tổng kết kết hợp đầy đủ: Giai điệu tay phải + rải tay trái + Pedal + sắc thái biểu diễn.',
-    sections: [{ id: 'all', name: 'Toàn bài', startIdx: 0, endIdx: 7 }],
+    bpm: 60,
+    chordsUsed: ['C', 'Am', 'Dm', 'G', 'G/B', 'F', 'Gsus', 'D', 'Cadd9'],
+    summary: 'Bản gốc chuẩn ♩=60 nhịp 4/4 giọng Đô trưởng: đầy đủ 5 đoạn Intro, Phiên khúc 1–2, Điệp khúc và Coda kèm 3 trang ảnh bản nhạc gốc.',
+    youtubeUrl: 'https://www.youtube.com/results?search_query=giac+mo+trua+piano+hung+music',
+    sheetImages: ['/sheets/giac-mo-trua-p1.jpg', '/sheets/giac-mo-trua-p2.jpg', '/sheets/giac-mo-trua-p3.png'],
+    sections: [
+      { id: 'all', name: 'Toàn bài (25 bước)', startIdx: 0, endIdx: 24 },
+      { id: 'intro', name: 'Intro (Ô 1–5)', startIdx: 0, endIdx: 4 },
+      { id: 'v1', name: 'Verse 1: Em nằm em nhớ (Ô 6–9)', startIdx: 5, endIdx: 9 },
+      { id: 'v2', name: 'Verse 2: Em về nơi ấy (Ô 10–13)', startIdx: 10, endIdx: 14 },
+      { id: 'chorus', name: 'Điệp khúc: Và gió theo em (Ô 14–19)', startIdx: 15, endIdx: 19 },
+      { id: 'coda', name: 'Coda: Một tiếng chuông chùa (Ô 20–25)', startIdx: 20, endIdx: 24 }
+    ],
     steps: [
-      { beat: 1, rh: ['E4', 'C5'], rhF: 5, lh: ['C3'], lhF: 5, chord: 'C', lyric: 'Trưa hè' },
-      { beat: 3, rh: ['G4'], rhF: 2, lh: ['G3'], lhF: 1, chord: 'C', lyric: 'gió mát' },
-      { beat: 1, rh: ['D4', 'B4'], rhF: 4, lh: ['G3'], lhF: 2, chord: 'G', lyric: 'hàng cây' },
-      { beat: 3, rh: ['A4'], rhF: 3, lh: ['D3'], lhF: 5, chord: 'G', lyric: 'xanh lá' },
-      { beat: 1, rh: ['C4', 'A4'], rhF: 3, lh: ['A3'], lhF: 1, chord: 'Am', lyric: 'giấc mơ' },
-      { beat: 3, rh: ['F4', 'C5'], rhF: 5, lh: ['F3'], lhF: 3, chord: 'F', lyric: 'nhẹ nhàng' },
-      { beat: 1, rh: ['D4', 'A4'], rhF: 4, lh: ['D3'], lhF: 4, chord: 'Dm', lyric: 'trôi theo' },
-      { beat: 3, rh: ['C4', 'E4', 'G4'], rhF: 1, lh: ['C3'], lhF: 5, chord: 'C', lyric: 'tiếng đàn' }
+      // INTRO (Ô 1–5)
+      { beat: 1, rh: ['G4', 'C5'], rhF: 5, lh: ['C3', 'G3'], lhF: 5, chord: 'C', lyric: 'Intro (C)', tip: '♩=60 thật chậm rãi, bật Pedal ngân tiếng' },
+      { beat: 1, rh: ['E5', 'D5'], rhF: 5, lh: ['A3', 'E3'], lhF: 5, chord: 'Am', lyric: 'Intro (Am)' },
+      { beat: 1, rh: ['C5', 'A4'], rhF: 3, lh: ['D3', 'A3'], lhF: 5, chord: 'Dm', lyric: 'Intro (Dm)' },
+      { beat: 1, rh: ['A4', 'G4'], rhF: 2, lh: ['D3', 'F3'], lhF: 4, chord: 'Dm', lyric: 'Intro (Dm)' },
+      { beat: 3, rh: ['G4', 'A4', 'G4'], rhF: 2, lh: ['G3'], lhF: 2, chord: 'G', lyric: 'Em nằm em', tip: 'Lấy đà vào câu hát đầu tiên' },
+      // VERSE 1 (Ô 6–9)
+      { beat: 1, rh: ['C5'], rhF: 4, lh: ['C3', 'G3'], lhF: 5, chord: 'C', lyric: 'nhớ một ngày' },
+      { beat: 3, rh: ['D5', 'E5'], rhF: 5, lh: ['B3'], lhF: 2, chord: 'G/B', lyric: 'trong veo, một' },
+      { beat: 1, rh: ['C5', 'A4'], rhF: 3, lh: ['A3'], lhF: 3, chord: 'Am', lyric: 'mùa nghiêng nghiêng' },
+      { beat: 1, rh: ['D5', 'B4'], rhF: 4, lh: ['G3', 'D3'], lhF: 5, chord: 'G', lyric: 'cánh đồng xa mờ' },
+      { beat: 1, rh: ['A4', 'C5'], rhF: 3, lh: ['F3', 'C3'], lhF: 5, chord: 'F', lyric: 'cánh cò nghiêng cuối trời' },
+      // VERSE 2 (Ô 10–13)
+      { beat: 1, rh: ['G4'], rhF: 1, lh: ['G3', 'C4'], lhF: 5, chord: 'Gsus', lyric: 'Em về nơi', tip: 'Hợp âm Gsus mở nhẹ sang G' },
+      { beat: 1, rh: ['C5'], rhF: 4, lh: ['C3', 'G3'], lhF: 5, chord: 'C', lyric: 'ấy, một bờ' },
+      { beat: 3, rh: ['D5', 'E5'], rhF: 5, lh: ['B3', 'A3'], lhF: 2, chord: 'G/B', lyric: 'vai xanh, dòng tóc xanh' },
+      { beat: 1, rh: ['D5', 'C5'], rhF: 4, lh: ['G3', 'F3'], lhF: 3, chord: 'G', lyric: 'đó là chân trời' },
+      { beat: 1, rh: ['A4', 'F#4'], rhF: 2, lh: ['D3', 'A3'], lhF: 5, chord: 'D', lyric: 'hay là mưa cuối trời', tip: 'Chú ý phím đen Fa♯ (F#4) của hợp âm D trưởng!' },
+      // ĐIỆP KHÚC (Ô 14–19)
+      { beat: 1, rh: ['G4', 'C5', 'E5'], rhF: 5, lh: ['C3', 'G3'], lhF: 5, chord: 'C', lyric: 'Và gió theo em trôi', tip: 'Điệp khúc ngân vang và đầy đặn hơn' },
+      { beat: 1, rh: ['E5', 'D5', 'C5'], rhF: 4, lh: ['A3', 'E3'], lhF: 5, chord: 'Am', lyric: 'bên dòng sông vắng' },
+      { beat: 1, rh: ['D5', 'C5', 'A4'], rhF: 3, lh: ['D3', 'A3'], lhF: 5, chord: 'Dm', lyric: 'những miền xanh thẳm' },
+      { beat: 1, rh: ['A4', 'C5', 'A4'], rhF: 2, lh: ['D3', 'F3'], lhF: 4, chord: 'Dm', lyric: 'những lần em buồn' },
+      { beat: 1, rh: ['G4', 'A4', 'G4'], rhF: 1, lh: ['G3', 'D3'], lhF: 5, chord: 'Gsus', lyric: 'Từng dấu chân về' },
+      // CODA (Ô 20–25)
+      { beat: 1, rh: ['C5', 'E5'], rhF: 5, lh: ['C3', 'G3'], lhF: 5, chord: 'C', lyric: 'một tiếng chuông chùa' },
+      { beat: 1, rh: ['A4', 'C5'], rhF: 3, lh: ['D3', 'A3'], lhF: 5, chord: 'Dm', lyric: 'Này giấc mơ trưa' },
+      { beat: 1, rh: ['G4', 'A4'], rhF: 2, lh: ['G3', 'C4'], lhF: 5, chord: 'Gsus', lyric: 'bao giờ em về' },
+      { beat: 1, rh: ['D5', 'E5', 'G5'], rhF: 5, lh: ['C3', 'G3'], lhF: 5, chord: 'Cadd9', lyric: 'một tiếng chuông chùa', tip: 'Rải nhẹ hợp âm Cadd9 bay bổng' },
+      { beat: 1, rh: ['C5', 'E5', 'G5'], rhF: 5, lh: ['C3'], lhF: 5, chord: 'C', lyric: 'Kết bài (C)', tip: 'Giữ Pedal ngân dài cho đến khi tan hẳn' }
     ]
   },
 
