@@ -392,7 +392,7 @@ export const SONGS_LIBRARY: SongLesson[] = [
     chordsUsed: ['C', 'Am', 'Dm', 'G', 'G/B', 'F', 'Gsus', 'D', 'Cadd9'],
     summary: 'Bản gốc chuẩn ♩=60 nhịp 4/4 giọng Đô trưởng: đầy đủ 5 đoạn Intro, Phiên khúc 1–2, Điệp khúc và Coda kèm 3 trang ảnh bản nhạc gốc.',
     youtubeUrl: 'https://www.youtube.com/results?search_query=giac+mo+trua+piano+hung+music',
-    sheetImages: ['/sheets/giac-mo-trua-p1.jpg', '/sheets/giac-mo-trua-p2.jpg', '/sheets/giac-mo-trua-p3.png'],
+    sheetImages: ['./sheets/giac-mo-trua-p1.jpg', './sheets/giac-mo-trua-p2.jpg', './sheets/giac-mo-trua-p3.png'],
     sections: [
       { id: 'all', name: 'Toàn bài (25 bước)', startIdx: 0, endIdx: 24 },
       { id: 'intro', name: 'Intro (Ô 1–5)', startIdx: 0, endIdx: 4 },
