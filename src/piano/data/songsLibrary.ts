@@ -1,7 +1,49 @@
 import type { SongLesson } from '../types';
 
 export const SONGS_LIBRARY: SongLesson[] = [
-  // ==================== 15 BÀI NHẠC VIỆT & ĐỆM HÁT HIỆN ĐẠI ====================
+  // ==================== 16 BÀI NHẠC VIỆT, C-POP & ĐỆM HÁT HIỆN ĐẠI ====================
+  {
+    id: 'cpop-phien-la-tinh-lang',
+    title: 'Phiến Lá Tĩnh Lặng (Phi Điểu Và Ve Sầu — Piano Cover)',
+    artist: 'Nhậm Nhiên (飞鸟和蝉) • Bản Piano Cover Nhẹ Nhàng',
+    category: 'ballad',
+    stage: 2,
+    levelLabel: 'Cấp 2 • Piano Cover C-Pop / Ballad',
+    meter: '4/4',
+    bpm: 72,
+    chordsUsed: ['F', 'G', 'Em', 'Am', 'Dm', 'C', 'Cmaj7'],
+    summary: 'Bản Piano Cover nhẹ nhàng nhưng cực thấm của "Phi Điểu Và Ve Sầu" (Phiến Lá Tĩnh Lặng) trên vòng hòa âm vàng 4–5–3–6 (F–G–Em–Am), nhịp 4/4 chậm rãi ♩=72.',
+    youtubeUrl: 'https://www.youtube.com/results?search_query=phien+la+tinh+lang+phi+dieu+va+ve+sau+piano+cover+tutorial',
+    sections: [
+      { id: 'all', name: 'Toàn bài (16 bước)', startIdx: 0, endIdx: 15 },
+      { id: 'intro', name: 'Intro: Không gian tĩnh lặng (Ô 1–4)', startIdx: 0, endIdx: 3 },
+      { id: 'verse', name: 'Verse: Ký ức mùa hạ (Ô 5–8)', startIdx: 4, endIdx: 7 },
+      { id: 'chorus', name: 'Điệp khúc: Phi điểu & Ve sầu (Ô 9–13)', startIdx: 8, endIdx: 12 },
+      { id: 'outro', name: 'Outro: Lắng đọng (Ô 14–16)', startIdx: 13, endIdx: 15 }
+    ],
+    steps: [
+      // INTRO (Ô 1–4)
+      { beat: 1, rh: ['A4', 'C5'], rhF: 3, lh: ['F3', 'C3'], lhF: 5, chord: 'F', lyric: 'Intro (F)', tip: 'Đánh thật êm (pp), bật Pedal ngân tiếng cho trong trẻo' },
+      { beat: 1, rh: ['B4', 'D5'], rhF: 4, lh: ['G3', 'D3'], lhF: 5, chord: 'G', lyric: 'Intro (G)' },
+      { beat: 1, rh: ['G4', 'B4'], rhF: 3, lh: ['E3', 'B3'], lhF: 5, chord: 'Em', lyric: 'Intro (Em)' },
+      { beat: 1, rh: ['A4', 'C5', 'E5'], rhF: 5, lh: ['A3', 'E3'], lhF: 5, chord: 'Am', lyric: 'Intro (Am)', tip: 'Giữ ngân nhẹ trước khi vào lời' },
+      // VERSE (Ô 5–8)
+      { beat: 1, rh: ['E4', 'G4', 'C5'], rhF: 5, lh: ['C3', 'G3'], lhF: 5, chord: 'C', lyric: 'Ngồi nhìn lá' },
+      { beat: 1, rh: ['D4', 'G4', 'B4'], rhF: 4, lh: ['G3', 'D3'], lhF: 5, chord: 'G', lyric: 'rơi nhẹ hiên nhà' },
+      { beat: 1, rh: ['C4', 'E4', 'A4'], rhF: 3, lh: ['A3', 'E3'], lhF: 5, chord: 'Am', lyric: 'một mùa hạ' },
+      { beat: 1, rh: ['E4', 'G4', 'B4'], rhF: 4, lh: ['E3', 'B3'], lhF: 5, chord: 'Em', lyric: 'đã trôi thật xa' },
+      // ĐIỆP KHÚC (Ô 9–13)
+      { beat: 1, rh: ['A4', 'C5', 'F5'], rhF: 5, lh: ['F3', 'C3'], lhF: 5, chord: 'F', lyric: 'Em là cánh chim', tip: 'Cao trào điệp khúc: nhấn rõ ngón 5 tay phải' },
+      { beat: 1, rh: ['B4', 'D5', 'G5'], rhF: 5, lh: ['G3', 'D3'], lhF: 5, chord: 'G', lyric: 'bay ngang bầu trời' },
+      { beat: 1, rh: ['G4', 'B4', 'E5'], rhF: 5, lh: ['E3', 'B3'], lhF: 5, chord: 'Em', lyric: 'Anh là tiếng ve' },
+      { beat: 1, rh: ['A4', 'C5', 'E5'], rhF: 5, lh: ['A3', 'E3'], lhF: 5, chord: 'Am', lyric: 'ngân giữa mùa thu' },
+      { beat: 1, rh: ['F4', 'A4', 'D5'], rhF: 4, lh: ['D3', 'A3'], lhF: 5, chord: 'Dm', lyric: 'dẫu chẳng thể bên nhau' },
+      // OUTRO (Ô 14–16)
+      { beat: 1, rh: ['G4', 'B4', 'D5'], rhF: 4, lh: ['G3', 'D3'], lhF: 5, chord: 'G', lyric: 'vẫn giữ mãi', tip: 'Chậm dần (ritardando) và nhỏ dần' },
+      { beat: 1, rh: ['E4', 'G4', 'B4'], rhF: 3, lh: ['C3', 'G3'], lhF: 5, chord: 'Cmaj7', lyric: 'phiến lá tĩnh lặng' },
+      { beat: 1, rh: ['C4', 'E4', 'G4', 'C5'], rhF: 5, lh: ['C3'], lhF: 5, chord: 'C', lyric: 'Kết bài (C)', tip: 'Giữ Pedal ngân dài cho đến khi tan hẳn' }
+    ]
+  },
   {
     id: 'vpop-nang-som',
     title: 'Nắng Sớm Bên Thềm (Ballad 4 Hợp Âm)',
