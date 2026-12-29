@@ -4,44 +4,44 @@ export const SONGS_LIBRARY: SongLesson[] = [
   // ==================== 16 BÀI NHẠC VIỆT, C-POP & ĐỆM HÁT HIỆN ĐẠI ====================
   {
     id: 'cpop-phien-la-tinh-lang',
-    title: 'Phiến Lá Tĩnh Lặng (Phi Điểu Và Ve Sầu — Piano Cover)',
-    artist: 'Nhậm Nhiên (飞鸟和蝉) • Bản Piano Cover Nhẹ Nhàng',
+    title: 'Phiến Lá Tĩnh Lặng (Phi Điểu Và Ve Sầu — Bản Cover Thầy Thiên)',
+    artist: 'Nhậm Nhiên (飞鸟和蝉) • Soạn Piano Cover: Thầy Thiên Piano',
     category: 'ballad',
-    stage: 2,
-    levelLabel: 'Cấp 2 • Piano Cover C-Pop / Ballad',
+    stage: 3,
+    levelLabel: 'Cấp 3 • Giọng G Major / Em (1 dấu ♯)',
     meter: '4/4',
-    bpm: 72,
-    chordsUsed: ['F', 'G', 'Em', 'Am', 'Dm', 'C', 'Cmaj7'],
-    summary: 'Bản Piano Cover nhẹ nhàng nhưng cực thấm của "Phi Điểu Và Ve Sầu" (Phiến Lá Tĩnh Lặng) trên vòng hòa âm vàng 4–5–3–6 (F–G–Em–Am), nhịp 4/4 chậm rãi ♩=72.',
-    youtubeUrl: 'https://www.youtube.com/results?search_query=phien+la+tinh+lang+phi+dieu+va+ve+sau+piano+cover+tutorial',
+    bpm: 80,
+    chordsUsed: ['G', 'B', 'Em7', 'Bm7', 'C', 'D/F#', 'Am7', 'D'],
+    summary: 'Bản Piano Cover chuẩn giọng Sol trưởng / Mi thứ (1 dấu thăng F♯, ♩=80, sắc thái mf/mp) kết hợp giai điệu tay phải mềm mại với tay trái rải quãng 1–5–7–10 cực thấm.',
+    youtubeUrl: 'https://www.facebook.com/reel/1024697800254274',
     sections: [
-      { id: 'all', name: 'Toàn bài (16 bước)', startIdx: 0, endIdx: 15 },
-      { id: 'intro', name: 'Intro: Không gian tĩnh lặng (Ô 1–4)', startIdx: 0, endIdx: 3 },
-      { id: 'verse', name: 'Verse: Ký ức mùa hạ (Ô 5–8)', startIdx: 4, endIdx: 7 },
-      { id: 'chorus', name: 'Điệp khúc: Phi điểu & Ve sầu (Ô 9–13)', startIdx: 8, endIdx: 12 },
-      { id: 'outro', name: 'Outro: Lắng đọng (Ô 14–16)', startIdx: 13, endIdx: 15 }
+      { id: 'all', name: 'Toàn bài (16 bước • 4 đoạn)', startIdx: 0, endIdx: 15 },
+      { id: 'sys1', name: 'Đoạn 1: Mở đầu B7 → Em7 (Ô 1–4)', startIdx: 0, endIdx: 3 },
+      { id: 'sys2', name: 'Đoạn 2: Câu nối Bm7 → C → D/F# (Ô 5–8)', startIdx: 4, endIdx: 7 },
+      { id: 'sys3', name: 'Đoạn 3: Cao trào D → B → Em7 → Bm7 (Ô 9–12)', startIdx: 8, endIdx: 11 },
+      { id: 'sys4', name: 'Đoạn 4: Lắng đọng C → Bm7 → Em7 → Am7 → D (Ô 13–16)', startIdx: 12, endIdx: 15 }
     ],
     steps: [
-      // INTRO (Ô 1–4)
-      { beat: 1, rh: ['A4', 'C5'], rhF: 3, lh: ['F3', 'C3'], lhF: 5, chord: 'F', lyric: 'Intro (F)', tip: 'Đánh thật êm (pp), bật Pedal ngân tiếng cho trong trẻo' },
-      { beat: 1, rh: ['B4', 'D5'], rhF: 4, lh: ['G3', 'D3'], lhF: 5, chord: 'G', lyric: 'Intro (G)' },
-      { beat: 1, rh: ['G4', 'B4'], rhF: 3, lh: ['E3', 'B3'], lhF: 5, chord: 'Em', lyric: 'Intro (Em)' },
-      { beat: 1, rh: ['A4', 'C5', 'E5'], rhF: 5, lh: ['A3', 'E3'], lhF: 5, chord: 'Am', lyric: 'Intro (Am)', tip: 'Giữ ngân nhẹ trước khi vào lời' },
-      // VERSE (Ô 5–8)
-      { beat: 1, rh: ['E4', 'G4', 'C5'], rhF: 5, lh: ['C3', 'G3'], lhF: 5, chord: 'C', lyric: 'Ngồi nhìn lá' },
-      { beat: 1, rh: ['D4', 'G4', 'B4'], rhF: 4, lh: ['G3', 'D3'], lhF: 5, chord: 'G', lyric: 'rơi nhẹ hiên nhà' },
-      { beat: 1, rh: ['C4', 'E4', 'A4'], rhF: 3, lh: ['A3', 'E3'], lhF: 5, chord: 'Am', lyric: 'một mùa hạ' },
-      { beat: 1, rh: ['E4', 'G4', 'B4'], rhF: 4, lh: ['E3', 'B3'], lhF: 5, chord: 'Em', lyric: 'đã trôi thật xa' },
-      // ĐIỆP KHÚC (Ô 9–13)
-      { beat: 1, rh: ['A4', 'C5', 'F5'], rhF: 5, lh: ['F3', 'C3'], lhF: 5, chord: 'F', lyric: 'Em là cánh chim', tip: 'Cao trào điệp khúc: nhấn rõ ngón 5 tay phải' },
-      { beat: 1, rh: ['B4', 'D5', 'G5'], rhF: 5, lh: ['G3', 'D3'], lhF: 5, chord: 'G', lyric: 'bay ngang bầu trời' },
-      { beat: 1, rh: ['G4', 'B4', 'E5'], rhF: 5, lh: ['E3', 'B3'], lhF: 5, chord: 'Em', lyric: 'Anh là tiếng ve' },
-      { beat: 1, rh: ['A4', 'C5', 'E5'], rhF: 5, lh: ['A3', 'E3'], lhF: 5, chord: 'Am', lyric: 'ngân giữa mùa thu' },
-      { beat: 1, rh: ['F4', 'A4', 'D5'], rhF: 4, lh: ['D3', 'A3'], lhF: 5, chord: 'Dm', lyric: 'dẫu chẳng thể bên nhau' },
-      // OUTRO (Ô 14–16)
-      { beat: 1, rh: ['G4', 'B4', 'D5'], rhF: 4, lh: ['G3', 'D3'], lhF: 5, chord: 'G', lyric: 'vẫn giữ mãi', tip: 'Chậm dần (ritardando) và nhỏ dần' },
-      { beat: 1, rh: ['E4', 'G4', 'B4'], rhF: 3, lh: ['C3', 'G3'], lhF: 5, chord: 'Cmaj7', lyric: 'phiến lá tĩnh lặng' },
-      { beat: 1, rh: ['C4', 'E4', 'G4', 'C5'], rhF: 5, lh: ['C3'], lhF: 5, chord: 'C', lyric: 'Kết bài (C)', tip: 'Giữ Pedal ngân dài cho đến khi tan hẳn' }
+      // HỆ THỐNG 1 (Ô 1–4): B7 -> Em7
+      { beat: 1, rh: ['C5', 'B4'], rhF: 4, lh: ['B3', 'F#3'], lhF: 5, chord: 'B', lyric: 'Đô Si (B)', tip: 'Tay trái rải: Si – Fa♯ – La – Fa♯ – Rê♯ (chú ý phím đen Fa♯ & Rê♯)' },
+      { beat: 3, rh: ['F#4', 'B4'], rhF: 2, lh: ['A3', 'D#3'], lhF: 2, chord: 'B', lyric: 'Fa♯ Si' },
+      { beat: 1, rh: ['F#4', 'G4'], rhF: 2, lh: ['E3', 'B3'], lhF: 5, chord: 'Em7', lyric: 'Fa♯ Sol (Em7)', tip: 'Tay trái rải Em7: Mi – Si – Rê – Si – Sol' },
+      { beat: 3, rh: ['B4', 'A4', 'G4'], rhF: 4, lh: ['D3', 'G3'], lhF: 2, chord: 'Em7', lyric: 'Si La Sol' },
+      // HỆ THỐNG 2 (Ô 5–8): Bm7 -> C -> D/F# -> Bm7 -> Em7
+      { beat: 1, rh: ['D5', 'E5'], rhF: 4, lh: ['C3', 'G3'], lhF: 5, chord: 'C', lyric: 'Rê Mi (C)', tip: 'Tay trái rải C → D/F♯: Đô – Sol – Rê – Đô – La – Fa♯' },
+      { beat: 3, rh: ['E5', 'D5'], rhF: 5, lh: ['D3', 'C3'], lhF: 3, chord: 'D/F#', lyric: 'Mi Rê' },
+      { beat: 1, rh: ['D5', 'F#4'], rhF: 3, lh: ['A3', 'F#3'], lhF: 4, chord: 'Bm7', lyric: 'Rê Fa♯ (Bm7)' },
+      { beat: 3, rh: ['F#4', 'G4'], rhF: 2, lh: ['E3', 'B3'], lhF: 5, chord: 'Em7', lyric: 'Fa♯ Sol (Em7)' },
+      // HỆ THỐNG 3 (Ô 9–12): D -> B -> Em7 -> Bm7 -> G
+      { beat: 1, rh: ['A4', 'G4'], rhF: 3, lh: ['B3', 'F#3'], lhF: 5, chord: 'Bm7', lyric: 'La Sol (Bm7)', tip: 'Tay trái rải: Si – Fa♯ – La – Fa♯ – Rê (sắc thái mf rõ giai điệu)' },
+      { beat: 3, rh: ['G4', 'B4'], rhF: 4, lh: ['A3', 'D3'], lhF: 2, chord: 'D', lyric: 'Sol Si' },
+      { beat: 1, rh: ['A4', 'G4'], rhF: 3, lh: ['E3', 'B3'], lhF: 5, chord: 'Em7', lyric: 'La Sol (Em7)' },
+      { beat: 3, rh: ['B4', 'D5'], rhF: 5, lh: ['G3', 'D3'], lhF: 5, chord: 'G', lyric: 'Si Rê (G)' },
+      // HỆ THỐNG 4 (Ô 13–16): C -> D/C -> Bm7 -> Em7 -> Am7 -> D
+      { beat: 1, rh: ['C5', 'E5'], rhF: 5, lh: ['C3', 'G3'], lhF: 5, chord: 'C', lyric: 'C → D/C', tip: 'Giữ sắc thái nhẹ dần (mp), bật Pedal ngân mượt' },
+      { beat: 1, rh: ['B4', 'D5'], rhF: 4, lh: ['B3', 'F#3'], lhF: 5, chord: 'Bm7', lyric: 'Bm7 → Em7' },
+      { beat: 1, rh: ['A4', 'C5'], rhF: 3, lh: ['A3', 'E3'], lhF: 5, chord: 'Am7', lyric: 'Am7' },
+      { beat: 1, rh: ['D5'], rhF: 4, lh: ['D3', 'A3', 'F#3'], lhF: 5, chord: 'D', lyric: 'Rê (D kết câu)', tip: 'Tay trái rải D: Rê – La – Rê – Mi – Fa♯ mở nhẹ nhàng' }
     ]
   },
   {
