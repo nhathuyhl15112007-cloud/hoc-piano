@@ -12,6 +12,7 @@ import { GrandStaffSvg, type StaffRenderItem } from './components/GrandStaffSvg'
 import { HandPostureGuide } from './components/HandPostureGuide';
 import { PianoKeyboard } from './components/PianoKeyboard';
 import { generateRandomSightItems, SightReadingProTab, type SightProMode } from './components/SightReadingProTab';
+import { FIVE_FINGER_SEQ, PracticeCoachTab } from './components/PracticeCoachTab';
 import type { ClefMode, HandMode, KeyboardRange, LabelMode, SongCategory, UserProgress } from './types';
 
 const STORAGE_KEY = 'piano_academy_90d_v1';
@@ -49,7 +50,7 @@ function loadInitialProgress(): UserProgress {
 
 export const PianoAcademyApp: React.FC = () => {
   const [progress, setProgress] = useState<UserProgress>(loadInitialProgress);
-  const [mainTab, setMainTab] = useState<'curriculum' | 'songs' | 'sightpro' | 'sandbox'>('curriculum');
+  const [mainTab, setMainTab] = useState<'coach' | 'curriculum' | 'songs' | 'sightpro' | 'sandbox'>('coach');
 
   // Keyboard & Audio UI State
   const [kbRange, setKbRange] = useState<KeyboardRange>('twohand');
@@ -105,6 +106,15 @@ export const PianoAcademyApp: React.FC = () => {
   const [sightProStreak, setSightProStreak] = useState(0);
   const [sightProRunning, setSightProRunning] = useState(false);
   const [sightProBpm, setSightProBpm] = useState(72);
+
+  // Practice Coach (Five-Finger Rule of 3 + Recorder) State
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordStartTs, setRecordStartTs] = useState(0);
+  const [recordedEvents, setRecordedEvents] = useState<Array<{ noteId: string; timeMs: number }>>([]);
+  const [fiveFingerActive, setFiveFingerActive] = useState(false);
+  const [fiveFingerIdx, setFiveFingerIdx] = useState(0);
+  const [fiveFingerCleanRuns, setFiveFingerCleanRuns] = useState(0);
+  const [fiveFingerBpm, setFiveFingerBpm] = useState(66);
 
   const demoTimerRef = useRef<number | null>(null);
   const sightTempoTimerRef = useRef<number | null>(null);
@@ -212,6 +222,37 @@ export const PianoAcademyApp: React.FC = () => {
       if (!NOTE_MAP[noteId]) return;
       pianoAudio.playNote(noteId);
       flashNoteVisual(noteId);
+
+      if (isRecording) {
+        setRecordedEvents((prev) => [...prev, { noteId, timeMs: Math.round(performance.now() - recordStartTs) }]);
+      }
+
+      // 0. Practice Coach: Five-Finger Pattern + Rule of 3 (+3 BPM)
+      if (mainTab === 'coach' && fiveFingerActive) {
+        const target = FIVE_FINGER_SEQ[fiveFingerIdx];
+        if (noteId === target) {
+          flashNoteVisual(noteId, 'correct');
+          if (fiveFingerIdx + 1 >= FIVE_FINGER_SEQ.length) {
+            setFiveFingerIdx(0);
+            const nextRuns = fiveFingerCleanRuns + 1;
+            if (nextRuns >= 3) {
+              setFiveFingerCleanRuns(0);
+              setFiveFingerBpm((b) => Math.min(140, b + 3));
+              showToastMsg(`Xuất sắc! 3 lần đúng liên tiếp — tự động tăng +3 BPM!`);
+            } else {
+              setFiveFingerCleanRuns(nextRuns);
+              showToastMsg(`Đúng trọn vòng ${nextRuns}/3 — giữ cổ tay thả lỏng!`);
+            }
+          } else {
+            setFiveFingerIdx((i) => i + 1);
+          }
+        } else {
+          flashNoteVisual(noteId, 'wrong');
+          setFiveFingerIdx(0);
+          setFiveFingerCleanRuns(0);
+        }
+        return;
+      }
 
       // 1. Curriculum 90-Day Practice
       if (mainTab === 'curriculum' && dayPracticeActive) {
@@ -338,7 +379,8 @@ export const PianoAcademyApp: React.FC = () => {
       mainTab, dayPracticeActive, currentDayLesson, dayStepIdx, dayPressedSet, dayCorrect, dayWrong,
       songRunning, songMode, getRequiredSongNotes, songStepIdx, songPressedSet, songCorrect, songWrong,
       currentSection, currentSong, songLoop, earTarget, flashNoteVisual, showToastMsg,
-      sightProRunning, sightProMode, sightProItems, sightProIdx, sightProPressed, sightProClef
+      sightProRunning, sightProMode, sightProItems, sightProIdx, sightProPressed, sightProClef,
+      isRecording, recordStartTs, fiveFingerActive, fiveFingerIdx, fiveFingerCleanRuns
     ]
   );
 
@@ -562,12 +604,21 @@ export const PianoAcademyApp: React.FC = () => {
           </button>
         </section>
 
-        {/* Main 4-Tab Navigation */}
-        <nav className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {/* Main 5-Tab Navigation */}
+        <nav className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <button
+            type="button"
+            onClick={() => { stopSongDemo(); setDayPracticeActive(false); setMainTab('coach'); }}
+            className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${
+              mainTab === 'coach' ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
+            }`}
+          >
+            <Flame className="w-4 h-4" /> Buổi Tập 12 Tuần
+          </button>
           <button
             type="button"
             onClick={() => { stopSongDemo(); setMainTab('curriculum'); }}
-            className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition ${
+            className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${
               mainTab === 'curriculum' ? 'bg-[#2C221E] text-[#FBD77C] border-[#2C221E] shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
             }`}
           >
@@ -576,7 +627,7 @@ export const PianoAcademyApp: React.FC = () => {
           <button
             type="button"
             onClick={() => { stopSongDemo(); setDayPracticeActive(false); setMainTab('songs'); }}
-            className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition ${
+            className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${
               mainTab === 'songs' ? 'bg-[#C95D28] text-white border-[#C95D28] shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
             }`}
           >
@@ -585,7 +636,7 @@ export const PianoAcademyApp: React.FC = () => {
           <button
             type="button"
             onClick={() => { stopSongDemo(); setDayPracticeActive(false); setMainTab('sightpro'); }}
-            className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition ${
+            className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${
               mainTab === 'sightpro' ? 'bg-sky-700 text-white border-sky-700 shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
             }`}
           >
@@ -594,13 +645,52 @@ export const PianoAcademyApp: React.FC = () => {
           <button
             type="button"
             onClick={() => { stopSongDemo(); setDayPracticeActive(false); setMainTab('sandbox'); }}
-            className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition ${
+            className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${
               mainTab === 'sandbox' ? 'bg-violet-700 text-white border-violet-700 shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
             }`}
           >
-            <Layers className="w-4 h-4" /> Hợp Âm & Luyện Tai
+            <Layers className="w-4 h-4" /> Hợp Âm & Tai
           </button>
         </nav>
+
+        {/* TAB 0: GUIDED PRACTICE COACH & 12-WEEK / 12-MONTH SYSTEM */}
+        {mainTab === 'coach' && (
+          <PracticeCoachTab
+            progress={progress}
+            onJumpTab={(t) => setMainTab(t)}
+            isRecording={isRecording}
+            recordedCount={recordedEvents.length}
+            onToggleRecord={() => {
+              if (!isRecording) {
+                setRecordedEvents([]);
+                setRecordStartTs(performance.now());
+                setIsRecording(true);
+                showToastMsg('Bắt đầu ghi âm! Hãy đàn trên phím bên dưới rồi bấm Dừng.');
+              } else {
+                setIsRecording(false);
+                showToastMsg(`Đã lưu ${recordedEvents.length} nốt — bấm "Nghe lại" để tự kiểm tra!`);
+              }
+            }}
+            onPlaybackRecord={() => {
+              recordedEvents.forEach((ev) => {
+                window.setTimeout(() => {
+                  pianoAudio.playNote(ev.noteId, 0.85, 0.42);
+                  flashNoteVisual(ev.noteId);
+                }, ev.timeMs);
+              });
+            }}
+            fiveFingerActive={fiveFingerActive}
+            fiveFingerIdx={fiveFingerIdx}
+            fiveFingerCleanRuns={fiveFingerCleanRuns}
+            fiveFingerBpm={fiveFingerBpm}
+            onToggleFiveFinger={() => {
+              setFiveFingerActive((v) => !v);
+              setFiveFingerIdx(0);
+              setFiveFingerCleanRuns(0);
+            }}
+            onChangeFiveFingerBpm={setFiveFingerBpm}
+          />
+        )}
 
         {/* TAB 1: 90-DAY CURRICULUM (3 STAGES) */}
         {mainTab === 'curriculum' && (
