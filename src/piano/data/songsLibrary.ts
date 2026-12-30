@@ -1,6 +1,7 @@
 import type { SongLesson } from '../types';
+import { VIETNAM_BALLADS_12 } from './vietnamBallads12';
 
-export const SONGS_LIBRARY: SongLesson[] = [
+const BASE_SONGS: SongLesson[] = [
   // ==================== 16 BÀI NHẠC VIỆT, C-POP & ĐỆM HÁT HIỆN ĐẠI ====================
   {
     id: 'cpop-phien-la-tinh-lang',
@@ -565,3 +566,5 @@ export const SONGS_LIBRARY: SongLesson[] = [
     ]
   }
 ];
+
+export const SONGS_LIBRARY: SongLesson[] = [...BASE_SONGS, ...VIETNAM_BALLADS_12];

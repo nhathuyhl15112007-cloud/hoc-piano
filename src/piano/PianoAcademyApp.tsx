@@ -84,7 +84,7 @@ export const PianoAcademyApp: React.FC = () => {
   const [certStage, setCertStage] = useState<1 | 2 | 3 | null>(null);
 
   // 20-Song Library State
-  const [songFilter, setSongFilter] = useState<'all' | SongCategory>('all');
+  const [songFilter, setSongFilter] = useState<'all' | 'album25' | SongCategory>('all');
   const [selectedSongId, setSelectedSongId] = useState<string>(SONGS_LIBRARY[0].id);
   const [songSectionIdx, setSongSectionIdx] = useState(0);
   const [songMode, setSongMode] = useState<HandMode>('both');
@@ -518,7 +518,12 @@ export const PianoAcademyApp: React.FC = () => {
   );
 
   const filteredSongs = useMemo(
-    () => (songFilter === 'all' ? SONGS_LIBRARY : SONGS_LIBRARY.filter((s) => s.category === songFilter)),
+    () =>
+      songFilter === 'all'
+        ? SONGS_LIBRARY
+        : songFilter === 'album25'
+          ? SONGS_LIBRARY.filter((s) => s.id.startsWith('album25-'))
+          : SONGS_LIBRARY.filter((s) => s.category === songFilter),
     [songFilter]
   );
 
@@ -976,6 +981,7 @@ export const PianoAcademyApp: React.FC = () => {
               <div className="flex flex-wrap gap-1.5">
                 {[
                   ['all', `Tất cả (${SONGS_LIBRARY.length} bài)`],
+                  ['album25', 'Album #25 (12 Tình Khúc • 36 Buổi)'],
                   ['vpop', 'Nhạc Việt / V-Pop'],
                   ['ballad', 'Ballad & Valse'],
                   ['classical', 'Cổ điển nền tảng (5)']
@@ -983,7 +989,7 @@ export const PianoAcademyApp: React.FC = () => {
                   <button
                     key={k}
                     type="button"
-                    onClick={() => setSongFilter(k as 'all' | SongCategory)}
+                    onClick={() => setSongFilter(k as 'all' | 'album25' | SongCategory)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                       songFilter === k ? 'bg-[#C95D28] text-white' : 'bg-[#FAF7F0] border border-[#E8DFD1] hover:bg-[#FFF7ED]'
                     }`}
