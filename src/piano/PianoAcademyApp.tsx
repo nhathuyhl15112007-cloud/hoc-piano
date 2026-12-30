@@ -739,7 +739,7 @@ export const PianoAcademyApp: React.FC = () => {
               mainTab === 'songs' ? 'bg-[#C95D28] text-white border-[#C95D28] shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
             }`}
           >
-            <BookOpen className="w-4 h-4" /> 21 Bài Hát Pro
+            <BookOpen className="w-4 h-4" /> {SONGS_LIBRARY.length} Bài Hát Pro
           </button>
           <button
             type="button"
@@ -1241,7 +1241,7 @@ export const PianoAcademyApp: React.FC = () => {
         )}
 
         {/* SHARED 2-HAND INTERACTIVE PIANO KEYBOARD */}
-        <section className="bg-white rounded-2xl border border-[#E8DFD1] p-4 shadow-sm space-y-3">
+        <section className="bg-white text-[#2C221E] rounded-2xl border border-[#E8DFD1] p-4 shadow-sm space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold">
               <span>🎹 Bàn phím 2 tay</span>
