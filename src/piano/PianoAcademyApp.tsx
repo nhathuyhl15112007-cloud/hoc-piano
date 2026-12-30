@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Award, BookOpen, CalendarDays, Flame, Headphones, Layers, Music, Play,
+  Award, BookOpen, CalendarDays, Flame, Layers, Music, Play,
   RotateCcw, Sliders, Sparkles, Square, Star, Volume2, VolumeX, Youtube
 } from 'lucide-react';
 import { pianoAudio } from './audio';
 import { CURRICULUM_90_DAYS, STAGES } from './data/curriculum90';
-import { CHORD_LIBRARY, NOTE_MAP, NOTES_CATALOG } from './data/notes';
+import { NOTE_MAP, NOTES_CATALOG } from './data/notes';
 import { SONGS_LIBRARY } from './data/songsLibrary';
 import { CertificateModal } from './components/CertificateModal';
 import { GrandStaffSvg, type StaffRenderItem } from './components/GrandStaffSvg';
@@ -13,6 +13,7 @@ import { HandPostureGuide } from './components/HandPostureGuide';
 import { PianoKeyboard } from './components/PianoKeyboard';
 import { generateRandomSightItems, SightReadingProTab, type SightProMode } from './components/SightReadingProTab';
 import { FIVE_FINGER_SEQ, PracticeCoachTab } from './components/PracticeCoachTab';
+import { HarmonyStudioTab } from './components/HarmonyStudioTab';
 import { SheetImageViewer } from './components/SheetImageViewer';
 import type { ClefMode, HandMode, KeyboardRange, LabelMode, SongCategory, UserProgress } from './types';
 
@@ -92,9 +93,9 @@ export const PianoAcademyApp: React.FC = () => {
   const [songCorrect, setSongCorrect] = useState(0);
   const [songWrong, setSongWrong] = useState(0);
 
-  // Sandbox (Chords & Ear) State
-  const [sandboxChord, setSandboxChord] = useState('C');
-  const [sandboxInv, setSandboxInv] = useState(0);
+  // Sandbox (Harmony Studio & Ear) State
+  const [harmonyRh, setHarmonyRh] = useState<string[]>(['C4', 'D4', 'G4']);
+  const [harmonyLh, setHarmonyLh] = useState<string[]>(['C3']);
   const [earTarget, setEarTarget] = useState('C4');
   const [earFeedback, setEarFeedback] = useState('Bấm "Nghe nốt" rồi bấm đúng phím trên đàn!');
 
@@ -468,20 +469,20 @@ export const PianoAcademyApp: React.FC = () => {
         }
       }
     } else {
-      const ch = CHORD_LIBRARY[sandboxChord];
-      if (ch) {
-        pNote = ch.tip;
-        const notes = ch.inv[sandboxInv] || ch.inv[0];
-        notes.forEach((n, idx) => {
-          rhN.add(n);
-          const f = notes.length === 4 ? [1, 2, 3, 5][idx] : [1, 3, 5][idx];
-          rhF[n] = f;
-          if (idx === 0) aRh = f;
-        });
-      }
+      harmonyRh.forEach((n, idx) => {
+        rhN.add(n);
+        const f = harmonyRh.length === 4 ? [1, 2, 3, 5][idx] : [1, 3, 5][idx];
+        if (f) rhF[n] = f;
+        if (idx === 0) aRh = f;
+      });
+      harmonyLh.forEach((n) => {
+        lhN.add(n);
+        lhF[n] = 5;
+        aLh = 5;
+      });
     }
     return { rhNotes: rhN, lhNotes: lhN, rhFingers: rhF, lhFingers: lhF, activeRhF: aRh, activeLhF: aLh, postureNote: pNote };
-  }, [mainTab, currentDayLesson, dayStepIdx, dayPracticeActive, dayShowNames, currentSong, songStepIdx, currentSection, songMode, sandboxChord, sandboxInv]);
+  }, [mainTab, currentDayLesson, dayStepIdx, dayPracticeActive, dayShowNames, currentSong, songStepIdx, currentSection, songMode, harmonyRh, harmonyLh]);
 
   // Build Staff items for Curriculum or Song
   const curriculumStaffItems: StaffRenderItem[] = useMemo(
@@ -1091,82 +1092,25 @@ export const PianoAcademyApp: React.FC = () => {
           />
         )}
 
-        {/* TAB 4: SANDBOX (CHORDS + EAR TRAINING) */}
+        {/* TAB 4: HARMONY STUDIO (CIRCLE OF FIFTHS + 12x15 CHORDS + 1-3-5 + EAR) */}
         {mainTab === 'sandbox' && (
-          <section className="grid md:grid-cols-2 gap-4">
-            <div className="bg-white rounded-2xl border border-[#E8DFD1] p-4 shadow-sm space-y-3">
-              <h2 className="font-extrabold text-base flex items-center gap-2">
-                <Layers className="w-4 h-4 text-violet-600" /> 10 Hợp Âm & 3 Thế Đảo
-              </h2>
-              <div className="grid grid-cols-5 gap-1.5">
-                {Object.values(CHORD_LIBRARY).map((c) => (
-                  <button
-                    key={c.name}
-                    type="button"
-                    onClick={() => {
-                      setSandboxChord(c.name);
-                      setSandboxInv(0);
-                      const notes = c.inv[0];
-                      pianoAudio.playFreq(c.bass, 1.3, 0.3);
-                      notes.forEach((n) => pianoAudio.playNote(n, 1.3, 0.35));
-                    }}
-                    className={`py-2 rounded-xl border text-xs font-extrabold ${
-                      sandboxChord === c.name ? 'bg-[#2C221E] text-[#FBD77C]' : 'bg-[#FAF7F0] border-[#E8DFD1]'
-                    }`}
-                  >
-                    {c.name}
-                  </button>
-                ))}
-              </div>
-              <div className="flex gap-1.5">
-                {['Thế gốc', 'Đảo 1', 'Đảo 2'].map((lbl, idx) => (
-                  <button
-                    key={lbl}
-                    type="button"
-                    onClick={() => {
-                      setSandboxInv(idx);
-                      const c = CHORD_LIBRARY[sandboxChord];
-                      (c.inv[idx] || c.inv[0]).forEach((n) => pianoAudio.playNote(n, 1.1, 0.35));
-                    }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
-                      sandboxInv === idx ? 'bg-violet-600 text-white' : 'bg-[#FAF7F0] border border-[#E8DFD1]'
-                    }`}
-                  >
-                    {lbl}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl border border-[#E8DFD1] p-4 shadow-sm space-y-3">
-              <h2 className="font-extrabold text-base flex items-center gap-2">
-                <Headphones className="w-4 h-4 text-sky-600" /> Phòng Luyện Tai & Cảm Âm
-              </h2>
-              <p className="text-xs text-[#4A3B34] bg-[#FAF7F0] p-3 rounded-xl border border-[#E8DFD1]">{earFeedback}</p>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const pool = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4'];
-                    const next = pool[Math.floor(Math.random() * pool.length)];
-                    setEarTarget(next);
-                    pianoAudio.playNote(next, 1.1, 0.45);
-                    setEarFeedback('Hãy bấm lại đúng phím bạn vừa nghe trên đàn bên dưới!');
-                  }}
-                  className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold"
-                >
-                  🔊 Nghe nốt mới
-                </button>
-                <button
-                  type="button"
-                  onClick={() => pianoAudio.playNote(earTarget, 1.1, 0.45)}
-                  className="px-3 py-2 rounded-xl bg-[#FAF7F0] border border-[#E8DFD1] text-xs font-bold"
-                >
-                  Nghe lại
-                </button>
-              </div>
-            </div>
-          </section>
+          <HarmonyStudioTab
+            onHighlightKeys={(rh, lh, label) => {
+              setHarmonyRh(rh);
+              setHarmonyLh(lh);
+              if (label) showToastMsg(label);
+            }}
+            earTarget={earTarget}
+            earFeedback={earFeedback}
+            onNewEarNote={() => {
+              const pool = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4'];
+              const next = pool[Math.floor(Math.random() * pool.length)];
+              setEarTarget(next);
+              pianoAudio.playNote(next, 1.1, 0.45);
+              setEarFeedback('Hãy bấm lại đúng phím bạn vừa nghe trên đàn bên dưới!');
+            }}
+            onReplayEarNote={() => pianoAudio.playNote(earTarget, 1.1, 0.45)}
+          />
         )}
 
         {/* SHARED 2-HAND INTERACTIVE PIANO KEYBOARD */}
