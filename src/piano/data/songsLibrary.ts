@@ -2,6 +2,50 @@ import type { SongLesson } from '../types';
 import { VIETNAM_BALLADS_12 } from './vietnamBallads12';
 
 const BASE_SONGS: SongLesson[] = [
+  // ==================== BÀI MỚI: HOA CỎ MÙA XUÂN (A MAJOR • POP BAND) ====================
+  {
+    id: 'vpop-hoa-co-mua-xuan',
+    title: 'Hoa Cỏ Mùa Xuân — Bảo Chấn (Pop • Giọng A Major 3♯)',
+    artist: 'Bảo Chấn • Bản Pop Band (E.Piano + String + Bell)',
+    category: 'vpop',
+    stage: 3,
+    levelLabel: 'Cấp 3 • Pop Band Giọng A Major (3 dấu ♯)',
+    meter: '4/4',
+    bpm: 104,
+    chordsUsed: ['A', 'Dmaj7', 'C#m', 'E', 'F#m', 'Bm', 'Amaj7', 'D'],
+    summary: 'Bản Pop tươi sáng giọng La trưởng (3 dấu thăng F♯, C♯, G♯): có Intro rải E.Piano, câu dằn đặc trưng A–C♯m–Bm–A, câu lót Bell và điệp khúc F♯m–E–D–C♯m.',
+    youtubeUrl: 'https://www.youtube.com/results?search_query=hoa+co+mua+xuan+piano+cover+tutorial',
+    sheetImages: ['./sheets/hoa-co-mua-xuan.jpg'],
+    sections: [
+      { id: 'all', name: 'Toàn bài (16 bước)', startIdx: 0, endIdx: 15 },
+      { id: 'intro', name: 'Intro: E.Piano & String (A–Dmaj7–C♯m–E)', startIdx: 0, endIdx: 3 },
+      { id: 'secA', name: 'Đoạn A: Phiên khúc & Câu dằn A–C♯m–Bm–A', startIdx: 4, endIdx: 8 },
+      { id: 'bell', name: 'Đoạn A2: Câu Bell dẫn sang Điệp khúc', startIdx: 9, endIdx: 11 },
+      { id: 'secB', name: 'Đoạn B: Điệp khúc F♯m–E–D–C♯m', startIdx: 12, endIdx: 15 }
+    ],
+    steps: [
+      // INTRO (E.Piano + String)
+      { beat: 1, rh: ['A4', 'C#5', 'E5'], rhF: 5, lh: ['A3', 'E3'], lhF: 5, chord: 'A', lyric: 'Intro E.Piano (A)', tip: 'Giọng A Major có 3 phím đen: Fa♯, Đô♯, Sol♯' },
+      { beat: 1, rh: ['F#4', 'A4', 'C#5'], rhF: 4, lh: ['D3', 'A3'], lhF: 5, chord: 'Dmaj7', lyric: 'String (Dmaj7)', tip: 'Dmaj7 = Rê – Fa♯ – La – Đô♯ rất sáng và bay' },
+      { beat: 1, rh: ['G#4', 'C#5', 'E5'], rhF: 5, lh: ['C#3', 'G#3'], lhF: 5, chord: 'C#m', lyric: 'C♯m → Dmaj7' },
+      { beat: 1, rh: ['G#4', 'B4', 'E5'], rhF: 5, lh: ['E3', 'B3'], lhF: 5, chord: 'E', lyric: 'Dằn E (Nghỉ)', tip: 'Chập dứt khoát phách 1 rồi ngắt sạch trước khi vào Đoạn A' },
+      // ĐOẠN A (Phiên khúc)
+      { beat: 1, rh: ['A4', 'C#5', 'E5'], rhF: 5, lh: ['A3'], lhF: 5, chord: 'A', lyric: 'Này là cỏ non' },
+      { beat: 1, rh: ['A4', 'C#5', 'F#5'], rhF: 5, lh: ['F#3'], lhF: 4, chord: 'F#m', lyric: 'mềm mại (F♯m)' },
+      { beat: 1, rh: ['F#4', 'A4', 'D5'], rhF: 4, lh: ['D3'], lhF: 5, chord: 'D', lyric: 'Này là mùa xuân (D)' },
+      { beat: 1, rh: ['C#5', 'B4', 'A4'], rhF: 3, lh: ['C#3', 'B3', 'A3'], lhF: 3, chord: 'C#m', lyric: 'Dằn A–C♯m–Bm–A', tip: 'Đánh dằn có dấu nhấn (>) đều tay đi xuống!' },
+      { beat: 1, rh: ['G#4', 'C#5', 'E5'], rhF: 5, lh: ['A3', 'E3'], lhF: 5, chord: 'Amaj7', lyric: 'Amaj7 → E → D' },
+      // CÂU BELL DẪN
+      { beat: 1, rh: ['E5', 'C#5', 'A4'], rhF: 5, lh: ['A3'], lhF: 5, chord: 'A', lyric: 'Bell (A)', tip: 'Tiếng Bell nảy nhẹ, rõ ràng ở quãng cao' },
+      { beat: 1, rh: ['F#5', 'C#5', 'A4'], rhF: 5, lh: ['F#3'], lhF: 4, chord: 'F#m', lyric: 'Bell (F♯m)' },
+      { beat: 1, rh: ['D5', 'E5'], rhF: 5, lh: ['D3', 'E3'], lhF: 4, chord: 'E', lyric: 'D → A → E (Dằn)' },
+      // ĐOẠN B (Điệp khúc)
+      { beat: 1, rh: ['A4', 'C#5', 'F#5'], rhF: 5, lh: ['F#3', 'C#3'], lhF: 5, chord: 'F#m', lyric: 'Điệp khúc F♯m', tip: 'Vòng Điệp khúc kinh điển đi xuống: F♯m → E → D → C♯m' },
+      { beat: 1, rh: ['G#4', 'B4', 'E5'], rhF: 5, lh: ['E3', 'B3'], lhF: 5, chord: 'E', lyric: '→ E → D' },
+      { beat: 1, rh: ['F#4', 'B4', 'D5'], rhF: 4, lh: ['B3', 'E3'], lhF: 4, chord: 'Bm', lyric: 'F♯m → Bm → E' },
+      { beat: 1, rh: ['A4', 'C#5', 'E5'], rhF: 5, lh: ['D3', 'A3'], lhF: 5, chord: 'A', lyric: 'E → D → A (Kết)', tip: 'Dằn đảo phách cuối ô nhịp rồi về A trưởng rạng rỡ!' }
+    ]
+  },
   // ==================== 16 BÀI NHẠC VIỆT, C-POP & ĐỆM HÁT HIỆN ĐẠI ====================
   {
     id: 'cpop-phien-la-tinh-lang',
