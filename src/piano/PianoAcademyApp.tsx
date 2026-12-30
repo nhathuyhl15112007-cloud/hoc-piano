@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Award, BookOpen, CalendarDays, Flame, Layers, Music, Play,
-  RotateCcw, Sliders, Sparkles, Square, Star, Volume2, VolumeX, Youtube
+  Award, BookOpen, CalendarDays, FileText, Flame, Layers, Maximize2, Minimize2, Moon, Music, Play,
+  RotateCcw, Sliders, Sparkles, Square, Star, Sun, Usb, Volume2, VolumeX, Youtube
 } from 'lucide-react';
 import { pianoAudio } from './audio';
 import { CURRICULUM_90_DAYS, STAGES } from './data/curriculum90';
@@ -14,6 +14,7 @@ import { PianoKeyboard } from './components/PianoKeyboard';
 import { generateRandomSightItems, SightReadingProTab, type SightProMode } from './components/SightReadingProTab';
 import { FIVE_FINGER_SEQ, PracticeCoachTab } from './components/PracticeCoachTab';
 import { HarmonyStudioTab } from './components/HarmonyStudioTab';
+import { LeadSheetStudioTab } from './components/LeadSheetStudioTab';
 import { SheetImageViewer } from './components/SheetImageViewer';
 import type { ClefMode, HandMode, KeyboardRange, LabelMode, SongCategory, UserProgress } from './types';
 
@@ -52,7 +53,10 @@ function loadInitialProgress(): UserProgress {
 
 export const PianoAcademyApp: React.FC = () => {
   const [progress, setProgress] = useState<UserProgress>(loadInitialProgress);
-  const [mainTab, setMainTab] = useState<'coach' | 'curriculum' | 'songs' | 'sightpro' | 'sandbox'>('coach');
+  const [mainTab, setMainTab] = useState<'coach' | 'curriculum' | 'songs' | 'sightpro' | 'leadsheet' | 'sandbox'>('coach');
+  const [darkStudio, setDarkStudio] = useState<boolean>(() => localStorage.getItem('piano_dark_studio') === '1');
+  const [focusMode, setFocusMode] = useState(false);
+  const [midiDevice, setMidiDevice] = useState<string | null>(null);
 
   // Keyboard & Audio UI State
   const [kbRange, setKbRange] = useState<KeyboardRange>('twohand');
@@ -521,10 +525,58 @@ export const PianoAcademyApp: React.FC = () => {
   const formatTimer = (sec: number) =>
     `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 
+  // Connect Real Digital Piano via Web MIDI USB
+  const connectWebMidi = async () => {
+    const nav = navigator as unknown as { requestMIDIAccess?: () => Promise<{ inputs: Map<string, { name?: string; onmidimessage: ((e: { data: Uint8Array }) => void) | null }> }> };
+    if (!nav.requestMIDIAccess) {
+      showToastMsg('Trình duyệt này chưa hỗ trợ Web MIDI. Hãy dùng Chrome/Edge để cắm đàn Piano điện qua USB.');
+      return;
+    }
+    try {
+      const access = await nav.requestMIDIAccess();
+      const inputs = Array.from(access.inputs.values());
+      if (inputs.length === 0) {
+        showToastMsg('Chưa phát hiện đàn MIDI nào. Hãy cắm dây USB từ đàn Piano điện vào máy rồi bấm lại!');
+        return;
+      }
+      const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      inputs.forEach((input) => {
+        setMidiDevice(input.name || 'MIDI Piano');
+        input.onmidimessage = (msg) => {
+          const [status, data1, data2] = msg.data;
+          const cmd = status & 0xf0;
+          // Sustain Pedal CC 64
+          if (cmd === 0xb0 && data1 === 64) {
+            const on = data2 >= 64;
+            setSustain(on);
+            pianoAudio.sustain = on;
+            return;
+          }
+          // Note On
+          if (cmd === 0x90 && data2 > 0) {
+            const oct = Math.floor(data1 / 12) - 1;
+            const noteId = `${names[data1 % 12]}${oct}`;
+            if (NOTE_MAP[noteId]) handleKeyPress(noteId);
+            else pianoAudio.playFreq(440 * Math.pow(2, (data1 - 69) / 12), 1.4, Math.min(0.95, data2 / 127));
+          }
+        };
+      });
+      showToastMsg(`Đã kết nối đàn Piano điện: ${inputs[0].name || 'MIDI Piano'}!`);
+    } catch {
+      showToastMsg('Không thể truy cập cổng MIDI trên trình duyệt này.');
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-[#FAF7F0] text-[#2C221E] pb-16" style={{ backgroundImage: 'radial-gradient(#DFD5C5 1.1px, transparent 1.1px)', backgroundSize: '20px 20px' }}>
-      {/* Top Header */}
-      <header className="sticky top-0 z-30 bg-[#FAF7F0]/95 backdrop-blur border-b border-[#E8DFD1]">
+    <div
+      className={`min-h-screen pb-16 transition-colors ${
+        darkStudio ? 'bg-[#141210] text-[#F5EFE6]' : 'bg-[#FAF7F0] text-[#2C221E]'
+      }`}
+      style={darkStudio ? undefined : { backgroundImage: 'radial-gradient(#DFD5C5 1.1px, transparent 1.1px)', backgroundSize: '20px 20px' }}
+    >
+      {/* Top Header (Hidden in Focus Mode) */}
+      {!focusMode && (
+      <header className={`sticky top-0 z-30 backdrop-blur border-b ${darkStudio ? 'bg-[#141210]/95 border-[#2E2925]' : 'bg-[#FAF7F0]/95 border-[#E8DFD1]'}`}>
         <div className="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#2C221E] text-[#FBD77C] flex items-center justify-center shadow-sm">
@@ -532,18 +584,52 @@ export const PianoAcademyApp: React.FC = () => {
             </div>
             <div>
               <h1 className="text-lg sm:text-xl font-extrabold leading-tight">Học Viện Piano 90 Ngày</h1>
-              <p className="text-[11px] text-[#6B5B53] hidden sm:block">Giáo trình 3 chặng • 20 bài Nhạc Việt & Cổ điển • Sơ đồ thế tay 2D</p>
+              <p className={`text-[11px] hidden sm:block ${darkStudio ? 'text-[#A89F96]' : 'text-[#6B5B53]'}`}>
+                Adult Studio Pro • Grand Piano thật • Đọc nhạc & Đệm hát 2 tay
+              </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={connectWebMidi}
+              className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1 transition ${
+                midiDevice ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-[#2C221E] border-[#E8DFD1] hover:bg-amber-50'
+              }`}
+              title="Kết nối đàn Piano điện qua cổng USB MIDI"
+            >
+              <Usb className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">{midiDevice ? 'MIDI ✓' : 'Đàn MIDI'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const next = !darkStudio;
+                setDarkStudio(next);
+                localStorage.setItem('piano_dark_studio', next ? '1' : '0');
+              }}
+              className="p-1.5 rounded-lg bg-white text-[#2C221E] border border-[#E8DFD1] hover:bg-amber-50"
+              title={darkStudio ? 'Chuyển sang giao diện Warm Ivory' : 'Chuyển sang giao diện Dark Concert Hall'}
+            >
+              {darkStudio ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-[#2C221E]" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setFocusMode(true)}
+              className="px-2.5 py-1.5 rounded-lg bg-[#2C221E] text-[#FBD77C] text-xs font-bold flex items-center gap-1 hover:bg-[#3F312B]"
+              title="Focus Mode — Tối ưu khi đặt iPad/Laptop lên giá đàn Piano thật"
+            >
+              <Maximize2 className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">Giá Đàn</span>
+            </button>
             <div className="px-2.5 py-1 rounded-lg bg-orange-50 border border-orange-200 text-xs font-bold text-orange-800 flex items-center gap-1" title="Chuỗi ngày luyện tập">
               <Flame className="w-3.5 h-3.5 text-orange-600" /> {progress.streakDays} ngày
             </div>
             <div className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900 flex items-center gap-1" title="Tổng số sao đạt được">
               <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" /> {totalStars} ★
             </div>
-            <div className="hidden md:flex px-2.5 py-1 rounded-lg bg-white border border-[#E8DFD1] text-xs font-bold text-[#2C221E] items-center gap-1">
+            <div className="hidden xl:flex px-2.5 py-1 rounded-lg bg-white border border-[#E8DFD1] text-xs font-bold text-[#2C221E] items-center gap-1">
               ⏱ {formatTimer(progress.practiceSecondsToday)}
             </div>
             <button
@@ -554,10 +640,10 @@ export const PianoAcademyApp: React.FC = () => {
                 pianoAudio.tone = next;
                 pianoAudio.playNote('C4', 0.6);
               }}
-              className="px-2.5 py-1.5 rounded-lg bg-white border border-[#E8DFD1] text-xs font-semibold hover:bg-[#FFF9EB] flex items-center gap-1"
+              className="px-2.5 py-1.5 rounded-lg bg-white text-[#2C221E] border border-[#E8DFD1] text-xs font-semibold hover:bg-[#FFF9EB] flex items-center gap-1"
             >
               <Sliders className="w-3.5 h-3.5 text-[#C95D28]" />
-              <span className="hidden lg:inline">{tone === 'warm' ? 'Piano Ấm' : 'Piano Sáng'}</span>
+              <span className="hidden xl:inline">{tone === 'warm' ? 'Grand Ấm' : 'Grand Sáng'}</span>
             </button>
             <button
               type="button"
@@ -574,9 +660,21 @@ export const PianoAcademyApp: React.FC = () => {
           </div>
         </div>
       </header>
+      )}
+
+      {focusMode && (
+        <button
+          type="button"
+          onClick={() => setFocusMode(false)}
+          className="fixed top-3 right-3 z-50 px-3 py-1.5 rounded-xl bg-[#2C221E] text-[#FBD77C] border border-[#FBD77C]/30 text-xs font-bold flex items-center gap-1.5 shadow-lg"
+        >
+          <Minimize2 className="w-3.5 h-3.5" /> Thoát Focus Mode
+        </button>
+      )}
 
       <main className="max-w-6xl mx-auto px-4 pt-4 space-y-4">
-        {/* Today's Lesson Hero Strip */}
+        {/* Today's Lesson Hero Strip (Hidden in Focus Mode) */}
+        {!focusMode && (
         <section className="bg-[#2C221E] text-[#FAF7F0] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-xl bg-[#FBD77C]/15 text-[#FBD77C] flex items-center justify-center shrink-0">
@@ -606,13 +704,15 @@ export const PianoAcademyApp: React.FC = () => {
             Học ngay Ngày {todayRecommendedDay} →
           </button>
         </section>
+        )}
 
-        {/* Main 5-Tab Navigation */}
-        <nav className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        {/* Main 6-Tab Navigation (Hidden in Focus Mode) */}
+        {!focusMode && (
+        <nav className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[#2C221E]">
           <button
             type="button"
             onClick={() => { stopSongDemo(); setDayPracticeActive(false); setMainTab('coach'); }}
-            className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${
+            className={`py-2.5 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${
               mainTab === 'coach' ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
             }`}
           >
@@ -621,7 +721,7 @@ export const PianoAcademyApp: React.FC = () => {
           <button
             type="button"
             onClick={() => { stopSongDemo(); setMainTab('curriculum'); }}
-            className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${
+            className={`py-2.5 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${
               mainTab === 'curriculum' ? 'bg-[#2C221E] text-[#FBD77C] border-[#2C221E] shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
             }`}
           >
@@ -630,16 +730,16 @@ export const PianoAcademyApp: React.FC = () => {
           <button
             type="button"
             onClick={() => { stopSongDemo(); setDayPracticeActive(false); setMainTab('songs'); }}
-            className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${
+            className={`py-2.5 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${
               mainTab === 'songs' ? 'bg-[#C95D28] text-white border-[#C95D28] shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
             }`}
           >
-            <BookOpen className="w-4 h-4" /> 20 Bài Hát Pro
+            <BookOpen className="w-4 h-4" /> 21 Bài Hát Pro
           </button>
           <button
             type="button"
             onClick={() => { stopSongDemo(); setDayPracticeActive(false); setMainTab('sightpro'); }}
-            className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${
+            className={`py-2.5 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${
               mainTab === 'sightpro' ? 'bg-sky-700 text-white border-sky-700 shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
             }`}
           >
@@ -647,14 +747,24 @@ export const PianoAcademyApp: React.FC = () => {
           </button>
           <button
             type="button"
+            onClick={() => { stopSongDemo(); setDayPracticeActive(false); setMainTab('leadsheet'); }}
+            className={`py-2.5 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+              mainTab === 'leadsheet' ? 'bg-amber-700 text-white border-amber-700 shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
+            }`}
+          >
+            <FileText className="w-4 h-4" /> Đệm Hát Lead Sheet
+          </button>
+          <button
+            type="button"
             onClick={() => { stopSongDemo(); setDayPracticeActive(false); setMainTab('sandbox'); }}
-            className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${
+            className={`py-2.5 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${
               mainTab === 'sandbox' ? 'bg-violet-700 text-white border-violet-700 shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
             }`}
           >
-            <Layers className="w-4 h-4" /> Hợp Âm & Tai
+            <Layers className="w-4 h-4" /> Hòa Âm & Tai
           </button>
         </nav>
+        )}
 
         {/* TAB 0: GUIDED PRACTICE COACH & 12-WEEK / 12-MONTH SYSTEM */}
         {mainTab === 'coach' && (
@@ -1092,7 +1202,18 @@ export const PianoAcademyApp: React.FC = () => {
           />
         )}
 
-        {/* TAB 4: HARMONY STUDIO (CIRCLE OF FIFTHS + 12x15 CHORDS + 1-3-5 + EAR) */}
+        {/* TAB 4: LEAD SHEET PRO (ĐỆM HÁT ĐỔI TÔNG NAM/NỮ) */}
+        {mainTab === 'leadsheet' && (
+          <LeadSheetStudioTab
+            onHighlightKeys={(rh, lh, label) => {
+              setHarmonyRh(rh);
+              setHarmonyLh(lh);
+              if (label) showToastMsg(label);
+            }}
+          />
+        )}
+
+        {/* TAB 5: HARMONY STUDIO (CIRCLE OF FIFTHS + 12x15 CHORDS + 1-3-5 + EAR) */}
         {mainTab === 'sandbox' && (
           <HarmonyStudioTab
             onHighlightKeys={(rh, lh, label) => {
