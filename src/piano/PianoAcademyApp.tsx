@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Award, BookOpen, CalendarDays, FileText, Flame, Layers, Maximize2, Minimize2, Moon, Music, Play,
+  Award, BookOpen, CalendarDays, FileText, Flame, Layers, Maximize2, Mic, MicOff, Minimize2, Moon, Music, Play,
   RotateCcw, Sliders, Sparkles, Square, Star, Sun, Usb, Volume2, VolumeX, Youtube
 } from 'lucide-react';
 import { pianoAudio } from './audio';
+import { MicPitchListener } from './micPitch';
 import { CURRICULUM_90_DAYS, STAGES } from './data/curriculum90';
 import { NOTE_MAP, NOTES_CATALOG } from './data/notes';
 import { SONGS_LIBRARY } from './data/songsLibrary';
@@ -57,6 +58,10 @@ export const PianoAcademyApp: React.FC = () => {
   const [darkStudio, setDarkStudio] = useState<boolean>(() => localStorage.getItem('piano_dark_studio') === '1');
   const [focusMode, setFocusMode] = useState(false);
   const [midiDevice, setMidiDevice] = useState<string | null>(null);
+  const [micActive, setMicActive] = useState(false);
+  const [micLiveNote, setMicLiveNote] = useState<string | null>(null);
+  const [micLevel, setMicLevel] = useState(0);
+  const micListenerRef = useRef<MicPitchListener | null>(null);
 
   // Keyboard & Audio UI State
   const [kbRange, setKbRange] = useState<KeyboardRange>('twohand');
@@ -530,6 +535,46 @@ export const PianoAcademyApp: React.FC = () => {
   const formatTimer = (sec: number) =>
     `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 
+  // Stop mic on unmount
+  useEffect(() => () => { micListenerRef.current?.stop(); }, []);
+
+  // Toggle Real Acoustic Piano Microphone Listener
+  const toggleMicListener = async () => {
+    if (micActive) {
+      micListenerRef.current?.stop();
+      setMicActive(false);
+      setMicLiveNote(null);
+      setMicLevel(0);
+      setMuted(false);
+      pianoAudio.muted = false;
+      showToastMsg('Đã tắt Micro nghe đàn thật — bật lại âm thanh đàn ảo.');
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      showToastMsg('Trình duyệt này chưa hỗ trợ Micro. Hãy dùng Chrome/Edge/Safari trên HTTPS.');
+      return;
+    }
+    try {
+      if (!micListenerRef.current) micListenerRef.current = new MicPitchListener();
+      // Auto-mute virtual piano to prevent acoustic feedback loop
+      setMuted(true);
+      pianoAudio.muted = true;
+      await micListenerRef.current.start(
+        (noteId) => handleKeyPress(noteId),
+        (liveNote, lvl) => {
+          setMicLiveNote(liveNote);
+          setMicLevel(lvl);
+        }
+      );
+      setMicActive(true);
+      showToastMsg('🎙️ Đã bật Micro Nghe Đàn Thật! Hãy đàn trên Piano cơ/Organ của bạn.');
+    } catch {
+      setMuted(false);
+      pianoAudio.muted = false;
+      showToastMsg('Không thể truy cập Micro. Vui lòng cho phép quyền Micro trên trình duyệt!');
+    }
+  };
+
   // Connect Real Digital Piano via Web MIDI USB
   const connectWebMidi = async () => {
     const nav = navigator as unknown as { requestMIDIAccess?: () => Promise<{ inputs: Map<string, { name?: string; onmidimessage: ((e: { data: Uint8Array }) => void) | null }> }> };
@@ -596,6 +641,24 @@ export const PianoAcademyApp: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={toggleMicListener}
+              className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1 transition ${
+                micActive ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-white text-[#2C221E] border-[#E8DFD1] hover:bg-rose-50'
+              }`}
+              title="Bật Micro lắng nghe đàn Piano cơ / Organ thật không cần dây USB"
+            >
+              {micActive ? <Mic className="w-3.5 h-3.5 animate-pulse" /> : <MicOff className="w-3.5 h-3.5 text-rose-600" />}
+              <span className="hidden sm:inline">
+                {micActive ? (micLiveNote ? `Nghe: ${NOTE_MAP[micLiveNote]?.vn} (${micLiveNote})` : 'Đang nghe đàn...') : 'Nghe Đàn Thật'}
+              </span>
+              {micActive && (
+                <span className="w-8 h-1.5 rounded-full bg-white/30 overflow-hidden hidden md:inline-block">
+                  <span className="block h-full bg-[#FBD77C] transition-all duration-75" style={{ width: `${micLevel}%` }} />
+                </span>
+              )}
+            </button>
             <button
               type="button"
               onClick={connectWebMidi}
