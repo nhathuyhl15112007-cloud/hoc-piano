@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Award, BookOpen, CalendarDays, FileText, Flame, Layers, Maximize2, Mic, MicOff, Minimize2, Moon, Music, Play,
-  RotateCcw, Sliders, Sparkles, Square, Star, Sun, Usb, Volume2, VolumeX, Youtube
+  Award, BookOpen, CalendarDays, ChevronDown, ChevronUp, FileText, Flame, Layers, Maximize2, Menu, Mic, MicOff,
+  Minimize2, Moon, Music, Play, RotateCcw, Settings, Sparkles, Square, Star, Sun, Usb, Volume2, VolumeX, X, Youtube
 } from 'lucide-react';
 import { pianoAudio } from './audio';
 import { MicPitchListener } from './micPitch';
@@ -57,6 +57,9 @@ export const PianoAcademyApp: React.FC = () => {
   const [mainTab, setMainTab] = useState<'coach' | 'curriculum' | 'songs' | 'sightpro' | 'leadsheet' | 'sandbox'>('coach');
   const [darkStudio, setDarkStudio] = useState<boolean>(() => localStorage.getItem('piano_dark_studio') === '1');
   const [focusMode, setFocusMode] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [pianoExpanded, setPianoExpanded] = useState(true);
   const [midiDevice, setMidiDevice] = useState<string | null>(null);
   const [micActive, setMicActive] = useState(false);
   const [micLiveNote, setMicLiveNote] = useState<string | null>(null);
@@ -617,222 +620,280 @@ export const PianoAcademyApp: React.FC = () => {
     }
   };
 
+  const tabMeta: Record<typeof mainTab, { title: string; subtitle: string }> = {
+    coach: { title: 'Buổi Tập Hôm Nay', subtitle: 'Lịch 12 tuần • Đồng hồ từng chặng • Quy tắc 3 lần đúng (+3 BPM)' },
+    curriculum: { title: 'Lộ Trình 90 Ngày', subtitle: '3 chặng học bài bản • Grand Staff • Chứng chỉ 30 ngày' },
+    songs: { title: `Thư Viện ${SONGS_LIBRARY.length} Bài Hát Pro`, subtitle: 'Nhạc Việt, Album #25 (36 buổi), Cổ điển & Ảnh bản nhạc gốc' },
+    sightpro: { title: 'Thị Tấu Nhạc Viện', subtitle: 'Đọc vô hạn ngẫu nhiên • Đuổi nhịp Metronome • Giải mã ký hiệu' },
+    leadsheet: { title: 'Đệm Hát Lead Sheet', subtitle: 'Dán lời bài hát bất kỳ • Tự đổi tông giọng Nam / Nữ' },
+    sandbox: { title: 'Hòa Âm & Luyện Tai', subtitle: 'Vòng tròn Quãng 5 • Bách khoa 12×15 Hợp âm • Trượt khung 1–3–5' }
+  };
+
+  const navLearning = [
+    { id: 'coach' as const, label: 'Buổi Tập Hôm Nay', icon: Flame },
+    { id: 'curriculum' as const, label: 'Lộ Trình 90 Ngày', icon: CalendarDays },
+    { id: 'songs' as const, label: `${SONGS_LIBRARY.length} Bài Hát Pro`, icon: BookOpen }
+  ];
+
+  const navTools = [
+    { id: 'sightpro' as const, label: 'Thị Tấu Nhạc Viện', icon: Sparkles },
+    { id: 'leadsheet' as const, label: 'Đệm Hát Lead Sheet', icon: FileText },
+    { id: 'sandbox' as const, label: 'Hòa Âm & Luyện Tai', icon: Layers }
+  ];
+
   return (
     <div
-      className={`min-h-screen pb-16 transition-colors ${
+      className={`min-h-screen flex transition-colors ${
         darkStudio ? 'bg-[#141210] text-[#F5EFE6]' : 'bg-[#FAF7F0] text-[#2C221E]'
       }`}
-      style={darkStudio ? undefined : { backgroundImage: 'radial-gradient(#DFD5C5 1.1px, transparent 1.1px)', backgroundSize: '20px 20px' }}
     >
-      {/* Top Header (Hidden in Focus Mode) */}
+      {/* Mobile Sidebar Backdrop */}
+      {sidebarOpen && !focusMode && (
+        <div
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* LEFT STUDIO SIDEBAR (Notion / Apple Style) */}
       {!focusMode && (
-      <header className={`sticky top-0 z-30 backdrop-blur border-b ${darkStudio ? 'bg-[#141210]/95 border-[#2E2925]' : 'bg-[#FAF7F0]/95 border-[#E8DFD1]'}`}>
-        <div className="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#2C221E] text-[#FBD77C] flex items-center justify-center shadow-sm">
-              <Music className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-lg sm:text-xl font-extrabold leading-tight">Học Viện Piano 90 Ngày</h1>
-              <p className={`text-[11px] hidden sm:block ${darkStudio ? 'text-[#A89F96]' : 'text-[#6B5B53]'}`}>
-                Adult Studio Pro • Grand Piano thật • Đọc nhạc & Đệm hát 2 tay
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={toggleMicListener}
-              className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1 transition ${
-                micActive ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-white text-[#2C221E] border-[#E8DFD1] hover:bg-rose-50'
-              }`}
-              title="Bật Micro lắng nghe đàn Piano cơ / Organ thật không cần dây USB"
-            >
-              {micActive ? <Mic className="w-3.5 h-3.5 animate-pulse" /> : <MicOff className="w-3.5 h-3.5 text-rose-600" />}
-              <span className="hidden sm:inline">
-                {micActive ? (micLiveNote ? `Nghe: ${NOTE_MAP[micLiveNote]?.vn} (${micLiveNote})` : 'Đang nghe đàn...') : 'Nghe Đàn Thật'}
-              </span>
-              {micActive && (
-                <span className="w-8 h-1.5 rounded-full bg-white/30 overflow-hidden hidden md:inline-block">
-                  <span className="block h-full bg-[#FBD77C] transition-all duration-75" style={{ width: `${micLevel}%` }} />
-                </span>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={connectWebMidi}
-              className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1 transition ${
-                midiDevice ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-[#2C221E] border-[#E8DFD1] hover:bg-amber-50'
-              }`}
-              title="Kết nối đàn Piano điện qua cổng USB MIDI"
-            >
-              <Usb className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">{midiDevice ? 'MIDI ✓' : 'Đàn MIDI'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const next = !darkStudio;
-                setDarkStudio(next);
-                localStorage.setItem('piano_dark_studio', next ? '1' : '0');
-              }}
-              className="p-1.5 rounded-lg bg-white text-[#2C221E] border border-[#E8DFD1] hover:bg-amber-50"
-              title={darkStudio ? 'Chuyển sang giao diện Warm Ivory' : 'Chuyển sang giao diện Dark Concert Hall'}
-            >
-              {darkStudio ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-[#2C221E]" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => setFocusMode(true)}
-              className="px-2.5 py-1.5 rounded-lg bg-[#2C221E] text-[#FBD77C] text-xs font-bold flex items-center gap-1 hover:bg-[#3F312B]"
-              title="Focus Mode — Tối ưu khi đặt iPad/Laptop lên giá đàn Piano thật"
-            >
-              <Maximize2 className="w-3.5 h-3.5" />
-              <span className="hidden lg:inline">Giá Đàn</span>
-            </button>
-            <div className="px-2.5 py-1 rounded-lg bg-orange-50 border border-orange-200 text-xs font-bold text-orange-800 flex items-center gap-1" title="Chuỗi ngày luyện tập">
-              <Flame className="w-3.5 h-3.5 text-orange-600" /> {progress.streakDays} ngày
-            </div>
-            <div className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900 flex items-center gap-1" title="Tổng số sao đạt được">
-              <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" /> {totalStars} ★
-            </div>
-            <div className="hidden xl:flex px-2.5 py-1 rounded-lg bg-white border border-[#E8DFD1] text-xs font-bold text-[#2C221E] items-center gap-1">
-              ⏱ {formatTimer(progress.practiceSecondsToday)}
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                const next = tone === 'warm' ? 'bright' : 'warm';
-                setTone(next);
-                pianoAudio.tone = next;
-                pianoAudio.playNote('C4', 0.6);
-              }}
-              className="px-2.5 py-1.5 rounded-lg bg-white text-[#2C221E] border border-[#E8DFD1] text-xs font-semibold hover:bg-[#FFF9EB] flex items-center gap-1"
-            >
-              <Sliders className="w-3.5 h-3.5 text-[#C95D28]" />
-              <span className="hidden xl:inline">{tone === 'warm' ? 'Grand Ấm' : 'Grand Sáng'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const next = !muted;
-                setMuted(next);
-                pianoAudio.muted = next;
-              }}
-              className="p-1.5 rounded-lg bg-white border border-[#E8DFD1] hover:bg-[#FFF9EB]"
-              title="Bật/Tắt âm thanh"
-            >
-              {muted ? <VolumeX className="w-4 h-4 text-rose-600" /> : <Volume2 className="w-4 h-4 text-[#C95D28]" />}
-            </button>
-          </div>
-        </div>
-      </header>
-      )}
-
-      {focusMode && (
-        <button
-          type="button"
-          onClick={() => setFocusMode(false)}
-          className="fixed top-3 right-3 z-50 px-3 py-1.5 rounded-xl bg-[#2C221E] text-[#FBD77C] border border-[#FBD77C]/30 text-xs font-bold flex items-center gap-1.5 shadow-lg"
+        <aside
+          className={`fixed lg:sticky top-0 left-0 z-50 lg:z-20 h-screen w-64 shrink-0 border-r flex flex-col justify-between transition-transform duration-200 ${
+            sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+          } ${darkStudio ? 'bg-[#1B1815] border-[#2E2925]' : 'bg-[#F5F0E6] border-[#E8DFD1]'}`}
         >
-          <Minimize2 className="w-3.5 h-3.5" /> Thoát Focus Mode
-        </button>
-      )}
-
-      <main className="max-w-6xl mx-auto px-4 pt-4 space-y-4">
-        {/* Today's Lesson Hero Strip (Hidden in Focus Mode) */}
-        {!focusMode && (
-        <section className="bg-[#2C221E] text-[#FAF7F0] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-[#FBD77C]/15 text-[#FBD77C] flex items-center justify-center shrink-0">
-              <Sparkles className="w-6 h-6" />
+          <div className="p-4 space-y-5 overflow-y-auto">
+            {/* Brand */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#2C221E] text-[#FBD77C] flex items-center justify-center shadow-sm">
+                  <Music className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-sm font-extrabold leading-tight">Học Viện Piano</div>
+                  <div className={`text-[10px] font-semibold ${darkStudio ? 'text-[#A89F96]' : 'text-[#6B5B53]'}`}>Adult Studio Pro</div>
+                </div>
+              </div>
+              <button type="button" onClick={() => setSidebarOpen(false)} className="lg:hidden p-1 rounded-lg hover:bg-black/10">
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#FBD77C]">
-                Bài học hôm nay • Ngày {todayRecommendedDay}/90
+
+            {/* Compact Progress Pill */}
+            <div className={`rounded-xl p-2.5 border flex items-center justify-between text-xs font-bold ${darkStudio ? 'bg-[#141210] border-[#2E2925]' : 'bg-white border-[#E8DFD1]'}`}>
+              <span className="flex items-center gap-1 text-orange-600"><Flame className="w-3.5 h-3.5" /> {progress.streakDays}d</span>
+              <span className="flex items-center gap-1 text-amber-500"><Star className="w-3.5 h-3.5 fill-amber-500" /> {totalStars}★</span>
+              <span className="text-[11px] opacity-80">⏱ {formatTimer(progress.practiceSecondsToday)}</span>
+            </div>
+
+            {/* Group 1: Learning Path */}
+            <div className="space-y-1">
+              <div className={`px-2.5 text-[10px] font-extrabold uppercase tracking-wider ${darkStudio ? 'text-[#8C8278]' : 'text-[#8C7B70]'}`}>
+                Học Theo Lộ Trình
               </div>
-              <div className="text-sm sm:text-base font-bold">
-                {CURRICULUM_90_DAYS[todayRecommendedDay - 1].title}
+              {navLearning.map((item) => {
+                const Icon = item.icon;
+                const active = mainTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      stopSongDemo();
+                      if (item.id !== 'curriculum') setDayPracticeActive(false);
+                      setMainTab(item.id);
+                      setSidebarOpen(false);
+                    }}
+                    className={`w-full px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 transition ${
+                      active
+                        ? 'bg-[#2C221E] text-[#FBD77C] shadow-sm'
+                        : darkStudio
+                          ? 'text-[#E8DFD1] hover:bg-white/5'
+                          : 'text-[#2C221E] hover:bg-white/80'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Group 2: Studio Tools */}
+            <div className="space-y-1">
+              <div className={`px-2.5 text-[10px] font-extrabold uppercase tracking-wider ${darkStudio ? 'text-[#8C8278]' : 'text-[#8C7B70]'}`}>
+                Phòng Công Cụ
               </div>
+              {navTools.map((item) => {
+                const Icon = item.icon;
+                const active = mainTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      stopSongDemo();
+                      setDayPracticeActive(false);
+                      setMainTab(item.id);
+                      setSidebarOpen(false);
+                    }}
+                    className={`w-full px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 transition ${
+                      active
+                        ? 'bg-[#C95D28] text-white shadow-sm'
+                        : darkStudio
+                          ? 'text-[#E8DFD1] hover:bg-white/5'
+                          : 'text-[#2C221E] hover:bg-white/80'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              const target = CURRICULUM_90_DAYS[todayRecommendedDay - 1];
-              setMainTab('curriculum');
-              setSelectedStage(target.stage);
-              setSelectedDay(target.day);
-              setDayStepIdx(0);
-              setDayPracticeActive(false);
-            }}
-            className="px-4 py-2 rounded-xl bg-[#FBD77C] hover:bg-[#F5C651] text-[#2C221E] text-xs font-extrabold shrink-0 transition"
-          >
-            Học ngay Ngày {todayRecommendedDay} →
-          </button>
-        </section>
+
+          {/* Bottom Today's Lesson Quick Card */}
+          <div className="p-3 border-t border-[#E8DFD1]/40">
+            <button
+              type="button"
+              onClick={() => {
+                const target = CURRICULUM_90_DAYS[todayRecommendedDay - 1];
+                setMainTab('curriculum');
+                setSelectedStage(target.stage);
+                setSelectedDay(target.day);
+                setDayStepIdx(0);
+                setDayPracticeActive(false);
+                setSidebarOpen(false);
+              }}
+              className="w-full text-left p-3 rounded-xl bg-[#2C221E] text-[#FAF7F0] hover:bg-[#3A2D28] transition space-y-1"
+            >
+              <div className="text-[10px] font-bold uppercase text-[#FBD77C]">Gợi ý hôm nay • Ngày {todayRecommendedDay}</div>
+              <div className="text-xs font-bold line-clamp-1">{CURRICULUM_90_DAYS[todayRecommendedDay - 1].title}</div>
+            </button>
+          </div>
+        </aside>
+      )}
+
+      {/* RIGHT MAIN WORKSPACE + STICKY PIANO DOCK */}
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+        {/* Ultra-Clean Top Bar (Only 4 clear controls) */}
+        {!focusMode && (
+          <header className={`sticky top-0 z-30 backdrop-blur border-b px-4 py-2.5 flex items-center justify-between gap-3 ${darkStudio ? 'bg-[#141210]/90 border-[#2E2925]' : 'bg-[#FAF7F0]/90 border-[#E8DFD1]'}`}>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button type="button" onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-xl border border-[#E8DFD1] bg-white text-[#2C221E]">
+                <Menu className="w-4 h-4" />
+              </button>
+              <div className="min-w-0">
+                <h1 className="text-sm sm:text-base font-extrabold truncate">{tabMeta[mainTab].title}</h1>
+                <p className={`text-[11px] truncate hidden sm:block ${darkStudio ? 'text-[#A89F96]' : 'text-[#6B5B53]'}`}>
+                  {tabMeta[mainTab].subtitle}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0 relative">
+              {/* 1. Real Acoustic Piano Mic Button */}
+              <button
+                type="button"
+                onClick={toggleMicListener}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition ${
+                  micActive ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-white text-[#2C221E] border-[#E8DFD1] hover:bg-rose-50'
+                }`}
+              >
+                {micActive ? <Mic className="w-3.5 h-3.5 animate-pulse" /> : <MicOff className="w-3.5 h-3.5 text-rose-600" />}
+                <span className="hidden sm:inline">
+                  {micActive ? (micLiveNote ? `${NOTE_MAP[micLiveNote]?.vn} (${micLiveNote})` : 'Đang nghe...') : 'Nghe Đàn Thật'}
+                </span>
+                {micActive && (
+                  <span className="w-8 h-1.5 rounded-full bg-white/30 overflow-hidden hidden md:inline-block">
+                    <span className="block h-full bg-[#FBD77C] transition-all duration-75" style={{ width: `${micLevel}%` }} />
+                  </span>
+                )}
+              </button>
+
+              {/* 2. Settings Popover Button (MIDI, Theme, Audio, Keyboard) */}
+              <button
+                type="button"
+                onClick={() => setSettingsOpen((v) => !v)}
+                className={`p-2 rounded-xl border transition ${
+                  settingsOpen ? 'bg-[#2C221E] text-[#FBD77C] border-[#2C221E]' : 'bg-white text-[#2C221E] border-[#E8DFD1] hover:bg-amber-50'
+                }`}
+                title="Cài đặt âm thanh, MIDI, giao diện & bàn phím"
+              >
+                <Settings className="w-4 h-4" />
+              </button>
+
+              {/* 3. Focus Mode (Giá Đàn) */}
+              <button
+                type="button"
+                onClick={() => { setSettingsOpen(false); setFocusMode(true); }}
+                className="px-3 py-1.5 rounded-xl bg-[#2C221E] text-[#FBD77C] text-xs font-bold flex items-center gap-1.5 hover:bg-[#3F312B]"
+                title="Focus Mode — Tối ưu khi đặt iPad/Laptop lên giá đàn thật"
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">Giá Đàn</span>
+              </button>
+
+              {/* Settings Popover Dropdown */}
+              {settingsOpen && (
+                <div className="absolute right-0 top-12 w-72 bg-white text-[#2C221E] rounded-2xl border border-[#E8DFD1] shadow-2xl p-4 space-y-3 z-50">
+                  <div className="flex items-center justify-between border-b border-[#E8DFD1] pb-2">
+                    <span className="text-xs font-extrabold uppercase tracking-wide">Cài Đặt Studio</span>
+                    <button type="button" onClick={() => setSettingsOpen(false)} className="p-1 rounded hover:bg-[#FAF7F0]"><X className="w-3.5 h-3.5" /></button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button type="button" onClick={connectWebMidi}
+                      className={`px-2.5 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 ${midiDevice ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-[#FAF7F0] border-[#E8DFD1]'}`}>
+                      <Usb className="w-3.5 h-3.5" /> {midiDevice ? 'MIDI ✓' : 'Đàn MIDI'}
+                    </button>
+                    <button type="button" onClick={() => { const n = !darkStudio; setDarkStudio(n); localStorage.setItem('piano_dark_studio', n ? '1' : '0'); }}
+                      className="px-2.5 py-2 rounded-xl border border-[#E8DFD1] bg-[#FAF7F0] text-xs font-bold flex items-center justify-center gap-1.5">
+                      {darkStudio ? <><Sun className="w-3.5 h-3.5 text-amber-500" /> Sáng</> : <><Moon className="w-3.5 h-3.5" /> Tối</>}
+                    </button>
+                    <button type="button" onClick={() => { const n = tone === 'warm' ? 'bright' : 'warm'; setTone(n); pianoAudio.tone = n; pianoAudio.playNote('C4', 0.6); }}
+                      className="px-2.5 py-2 rounded-xl border border-[#E8DFD1] bg-[#FAF7F0] text-xs font-bold">
+                      {tone === 'warm' ? '🎹 Grand Ấm' : '🎹 Grand Sáng'}
+                    </button>
+                    <button type="button" onClick={() => { const n = !muted; setMuted(n); pianoAudio.muted = n; }}
+                      className="px-2.5 py-2 rounded-xl border border-[#E8DFD1] bg-[#FAF7F0] text-xs font-bold flex items-center justify-center gap-1">
+                      {muted ? <><VolumeX className="w-3.5 h-3.5 text-rose-600" /> Tắt tiếng</> : <><Volume2 className="w-3.5 h-3.5 text-[#C95D28]" /> Có tiếng</>}
+                    </button>
+                  </div>
+                  <div className="space-y-1.5 pt-1 border-t border-[#E8DFD1]">
+                    <div className="text-[11px] font-bold text-[#6B5B53]">Tùy chỉnh Bàn phím:</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button type="button" onClick={() => setLabelMode((m) => (m === 'vn' ? 'intl' : m === 'intl' ? 'none' : 'vn'))}
+                        className="px-2.5 py-1 rounded-lg bg-[#FAF7F0] border border-[#E8DFD1] text-xs font-semibold">
+                        Nhãn: {labelMode === 'vn' ? 'Đô Rê Mi' : labelMode === 'intl' ? 'C D E' : 'Ẩn'}
+                      </button>
+                      <button type="button" onClick={() => setShowKbdHints((v) => !v)}
+                        className="px-2.5 py-1 rounded-lg bg-[#FAF7F0] border border-[#E8DFD1] text-xs font-semibold">
+                        Phím PC: {showKbdHints ? 'Hiện' : 'Ẩn'}
+                      </button>
+                      <button type="button" onClick={() => setKbRange((r) => (r === 'twohand' ? '10' : r === '10' ? '15' : 'twohand'))}
+                        className="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-300 text-sky-900 text-xs font-bold">
+                        {kbRange === 'twohand' ? '2 Tay (C3–C6)' : kbRange === '15' ? '15 phím' : '10 phím'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </header>
         )}
 
-        {/* Main 6-Tab Navigation (Hidden in Focus Mode) */}
-        {!focusMode && (
-        <nav className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[#2C221E]">
+        {focusMode && (
           <button
             type="button"
-            onClick={() => { stopSongDemo(); setDayPracticeActive(false); setMainTab('coach'); }}
-            className={`py-2.5 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${
-              mainTab === 'coach' ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
-            }`}
+            onClick={() => setFocusMode(false)}
+            className="fixed top-3 right-3 z-50 px-3 py-1.5 rounded-xl bg-[#2C221E] text-[#FBD77C] border border-[#FBD77C]/30 text-xs font-bold flex items-center gap-1.5 shadow-lg"
           >
-            <Flame className="w-4 h-4" /> Buổi Tập 12 Tuần
+            <Minimize2 className="w-3.5 h-3.5" /> Thoát Focus Mode
           </button>
-          <button
-            type="button"
-            onClick={() => { stopSongDemo(); setMainTab('curriculum'); }}
-            className={`py-2.5 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${
-              mainTab === 'curriculum' ? 'bg-[#2C221E] text-[#FBD77C] border-[#2C221E] shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
-            }`}
-          >
-            <CalendarDays className="w-4 h-4" /> Lộ Trình 90 Ngày
-          </button>
-          <button
-            type="button"
-            onClick={() => { stopSongDemo(); setDayPracticeActive(false); setMainTab('songs'); }}
-            className={`py-2.5 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${
-              mainTab === 'songs' ? 'bg-[#C95D28] text-white border-[#C95D28] shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
-            }`}
-          >
-            <BookOpen className="w-4 h-4" /> {SONGS_LIBRARY.length} Bài Hát Pro
-          </button>
-          <button
-            type="button"
-            onClick={() => { stopSongDemo(); setDayPracticeActive(false); setMainTab('sightpro'); }}
-            className={`py-2.5 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${
-              mainTab === 'sightpro' ? 'bg-sky-700 text-white border-sky-700 shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
-            }`}
-          >
-            <Sparkles className="w-4 h-4" /> Thị Tấu Nhạc Viện
-          </button>
-          <button
-            type="button"
-            onClick={() => { stopSongDemo(); setDayPracticeActive(false); setMainTab('leadsheet'); }}
-            className={`py-2.5 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${
-              mainTab === 'leadsheet' ? 'bg-amber-700 text-white border-amber-700 shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
-            }`}
-          >
-            <FileText className="w-4 h-4" /> Đệm Hát Lead Sheet
-          </button>
-          <button
-            type="button"
-            onClick={() => { stopSongDemo(); setDayPracticeActive(false); setMainTab('sandbox'); }}
-            className={`py-2.5 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${
-              mainTab === 'sandbox' ? 'bg-violet-700 text-white border-violet-700 shadow-sm' : 'bg-white border-[#E8DFD1] hover:bg-[#FFF9EB]'
-            }`}
-          >
-            <Layers className="w-4 h-4" /> Hòa Âm & Tai
-          </button>
-        </nav>
         )}
+
+        <main className="flex-1 max-w-5xl w-full mx-auto px-4 pt-4 pb-6 space-y-4">
 
         {/* TAB 0: GUIDED PRACTICE COACH & 12-WEEK / 12-MONTH SYSTEM */}
         {mainTab === 'coach' && (
@@ -1303,66 +1364,58 @@ export const PianoAcademyApp: React.FC = () => {
           />
         )}
 
-        {/* SHARED 2-HAND INTERACTIVE PIANO KEYBOARD */}
-        <section className="bg-white text-[#2C221E] rounded-2xl border border-[#E8DFD1] p-4 shadow-sm space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-bold">
-              <span>🎹 Bàn phím 2 tay</span>
-              <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">Xanh: Tay trái (Z–M)</span>
-              <span className="px-2 py-0.5 rounded bg-amber-50 text-[#C95D28] border border-amber-200">Cam: Tay phải (A–;)</span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => setLabelMode((m) => (m === 'vn' ? 'intl' : m === 'intl' ? 'none' : 'vn'))}
-                className="px-2.5 py-1 rounded-lg bg-[#FAF7F0] border border-[#E8DFD1] text-xs font-semibold"
-              >
-                Nhãn: {labelMode === 'vn' ? 'Đô Rê Mi' : labelMode === 'intl' ? 'C D E' : 'Ẩn'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowKbdHints((v) => !v)}
-                className="px-2.5 py-1 rounded-lg bg-[#FAF7F0] border border-[#E8DFD1] text-xs font-semibold"
-              >
-                Phím PC: {showKbdHints ? 'Hiện' : 'Ẩn'}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const next = !sustain;
-                  setSustain(next);
-                  pianoAudio.sustain = next;
-                }}
-                className={`px-2.5 py-1 rounded-lg border text-xs font-semibold ${
-                  sustain ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-[#FAF7F0] border-[#E8DFD1]'
-                }`}
-              >
-                Pedal ngân: {sustain ? 'Bật ✓' : 'Tắt'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setKbRange((r) => (r === 'twohand' ? '10' : r === '10' ? '15' : 'twohand'))}
-                className="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-300 text-sky-900 text-xs font-bold"
-              >
-                {kbRange === 'twohand' ? '2 Tay (C3–C6)' : kbRange === '15' ? '15 phím (C4–C6)' : '10 phím (C4–E5)'}
-              </button>
-            </div>
-          </div>
+        </main>
 
-          <PianoKeyboard
-            range={kbRange}
-            labelMode={labelMode}
-            showKbdHints={showKbdHints}
-            rhNotes={rhNotes}
-            lhNotes={lhNotes}
-            rhFingers={rhFingers}
-            lhFingers={lhFingers}
-            activeNotes={activeNotes}
-            feedbackNote={feedbackNote}
-            onKeyPress={handleKeyPress}
-          />
+        {/* STICKY BOTTOM PIANO DOCK (Collapsible) */}
+        <section className={`sticky bottom-0 z-20 border-t px-4 py-2.5 shadow-[0_-6px_24px_rgba(0,0,0,0.08)] ${darkStudio ? 'bg-[#1B1815]/95 border-[#2E2925] text-[#F5EFE6]' : 'bg-white/95 border-[#E8DFD1] text-[#2C221E]'} backdrop-blur`}>
+          <div className="max-w-5xl mx-auto space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold">
+                <span>🎹 Bàn phím 2 tay</span>
+                <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 hidden sm:inline">Xanh: Tay trái (Z–M)</span>
+                <span className="px-2 py-0.5 rounded bg-amber-50 text-[#C95D28] border border-amber-200 hidden sm:inline">Cam: Tay phải (A–;)</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !sustain;
+                    setSustain(next);
+                    pianoAudio.sustain = next;
+                  }}
+                  className={`px-2.5 py-1 rounded-lg border text-xs font-bold ${
+                    sustain ? 'bg-amber-100 border-amber-400 text-amber-950' : 'bg-[#FAF7F0] text-[#2C221E] border-[#E8DFD1]'
+                  }`}
+                >
+                  Pedal: {sustain ? 'Bật ✓' : 'Tắt'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPianoExpanded((v) => !v)}
+                  className="px-2.5 py-1 rounded-lg bg-[#2C221E] text-[#FBD77C] text-xs font-bold flex items-center gap-1"
+                >
+                  {pianoExpanded ? <><ChevronDown className="w-3.5 h-3.5" /> Thu gọn</> : <><ChevronUp className="w-3.5 h-3.5" /> Mở đàn</>}
+                </button>
+              </div>
+            </div>
+
+            {pianoExpanded && (
+              <PianoKeyboard
+                range={kbRange}
+                labelMode={labelMode}
+                showKbdHints={showKbdHints}
+                rhNotes={rhNotes}
+                lhNotes={lhNotes}
+                rhFingers={rhFingers}
+                lhFingers={lhFingers}
+                activeNotes={activeNotes}
+                feedbackNote={feedbackNote}
+                onKeyPress={handleKeyPress}
+              />
+            )}
+          </div>
         </section>
-      </main>
+      </div>
 
       {/* Stage Certificate Modal */}
       {certStage && (
